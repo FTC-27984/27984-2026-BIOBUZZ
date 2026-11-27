@@ -28,7 +28,7 @@ public class MainTeleOp extends NextFTCOpMode {
         );
     }
 
-    private boolean lastFireButton = true;
+    private boolean lastFireButton = false;
     private boolean lastReadyButton = false;
 
     @Override
