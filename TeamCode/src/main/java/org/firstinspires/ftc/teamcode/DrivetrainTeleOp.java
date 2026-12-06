@@ -12,7 +12,7 @@ import dev.nextftc.ftc.components.BulkReadComponent;
 
 /**
  * Drivetrain-only teleop for testing and tuning the mecanum drive and IMU heading,
- * without the catapult or logo stream. Controls are the same as MainTeleOp:
+ * without the shooter or logo stream. Controls are the same as MainTeleOp:
  * gamepad1 sticks drive field-centric, left bumper holds robot-centric, A zeroes heading.
  */
 @TeleOp(name = "Drivetrain TeleOp")
@@ -28,5 +28,11 @@ public class DrivetrainTeleOp extends NextFTCOpMode {
     @Override
     public void onStartButtonPressed() {
         CommandManager.INSTANCE.scheduleCommand(new MecanumDriveCommand());
+    }
+
+    @Override
+    public void onUpdate() {
+        // Send this loop's telemetry once every subsystem has added its lines.
+        telemetry.update();
     }
 }

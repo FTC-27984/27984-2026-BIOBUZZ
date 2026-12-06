@@ -1,11 +1,14 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.bylazar.telemetry.JoinedTelemetry;
+import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.commands.MecanumDriveCommand;
 import org.firstinspires.ftc.teamcode.components.LogoStreamComponent;
-import org.firstinspires.ftc.teamcode.subsystems.CatapultSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.DrivetrainSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.IndexerSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 
 import dev.nextftc.core.commands.CommandManager;
@@ -22,14 +25,24 @@ public class MainTeleOp extends NextFTCOpMode {
                 LogoStreamComponent.INSTANCE,
                 new SubsystemComponent(
                         DrivetrainSubsystem.INSTANCE,
-                        CatapultSubsystem.INSTANCE,
+                        ShooterSubsystem.INSTANCE,
+                        IndexerSubsystem.INSTANCE,
                         IntakeSubsystem.INSTANCE
                 )
         );
     }
 
-    private boolean lastFireButton = false;
-    private boolean lastReadyButton = false;
+    // Triggers are analog (0 to 1), so count one as pressed once it's past halfway.
+    private static final double TRIGGER_THRESHOLD = 0.5;
+
+    private boolean lastSpinTrigger = false;
+    private boolean lastFeedTrigger = false;
+
+    @Override
+    public void onInit() {
+        // Send telemetry to both the Driver Station and the Panels dashboard.
+        telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
+    }
 
     @Override
     public void onStartButtonPressed() {
@@ -45,16 +58,25 @@ public class MainTeleOp extends NextFTCOpMode {
             CommandManager.INSTANCE.scheduleCommand(IntakeSubsystem.INSTANCE.reverse());
         }
 
-        boolean fireNow = gamepad2.a;
-        if (fireNow && !lastFireButton) {
-            CommandManager.INSTANCE.scheduleCommand(CatapultSubsystem.INSTANCE.fire);
+        // Gamepad 2: hold right trigger to spin the flywheel, hold left trigger to feed.
+        // The indexer only feeds once the flywheel is at speed.
+        boolean spinTrigger = gamepad2.right_trigger > TRIGGER_THRESHOLD;
+        if (spinTrigger && !lastSpinTrigger) {
+            CommandManager.INSTANCE.scheduleCommand(ShooterSubsystem.INSTANCE.spinUp());
+        } else if (!spinTrigger && lastSpinTrigger) {
+            CommandManager.INSTANCE.scheduleCommand(ShooterSubsystem.INSTANCE.stop());
         }
-        lastFireButton = fireNow;
+        lastSpinTrigger = spinTrigger;
 
-        boolean readyNow = gamepad2.b;
-        if (readyNow && !lastReadyButton) {
-            CommandManager.INSTANCE.scheduleCommand(CatapultSubsystem.INSTANCE.ready);
+        boolean feedTrigger = gamepad2.left_trigger > TRIGGER_THRESHOLD;
+        if (feedTrigger && !lastFeedTrigger) {
+            CommandManager.INSTANCE.scheduleCommand(IndexerSubsystem.INSTANCE.startFeeding());
+        } else if (!feedTrigger && lastFeedTrigger) {
+            CommandManager.INSTANCE.scheduleCommand(IndexerSubsystem.INSTANCE.stopFeeding());
         }
-        lastReadyButton = readyNow;
+        lastFeedTrigger = feedTrigger;
+
+        // Send this loop's telemetry once every subsystem has added its lines.
+        telemetry.update();
     }
 }
