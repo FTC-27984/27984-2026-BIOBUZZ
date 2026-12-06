@@ -46,4 +46,36 @@ public class TuningConfig {
     // Continuous mode: hold = 0.5 (stopped), feed = 1.0 (or 0.0 if it spins backwards).
     public static double INDEXER_HOLD_POSITION = 0.5;
     public static double INDEXER_FEED_POSITION = 1.0;
+
+    // Drive encoders (no odometry pods, so distance comes from the drive motors).
+    // Calibrate: push the robot exactly 48 in forward, read "Forward ticks" on telemetry,
+    // and set DRIVE_TICKS_PER_INCH = ticks / 48. Do the same sideways for strafe, which
+    // usually needs more ticks per inch because mecanum rollers slip.
+    public static double DRIVE_TICKS_PER_INCH = 30.0;
+    public static double STRAFE_TICKS_PER_INCH = 34.0;
+    // Set true if "Forward ticks" stays near 0 when pushing forward (the right-side
+    // encoders aren't flipped along with the reversed right motors).
+    public static boolean FLIP_RIGHT_ENCODERS = false;
+
+    // Auto drive control. Powers are 0 to 1; errors are inches / degrees.
+    public static double AUTO_DRIVE_KP = 0.05;
+    public static double AUTO_DRIVE_MAX_POWER = 0.5;
+    public static double AUTO_DRIVE_MIN_POWER = 0.12;
+    public static double AUTO_DRIVE_TOLERANCE_IN = 0.75;
+    public static double AUTO_HEADING_KP = 0.02;
+    public static double AUTO_TURN_KP = 0.015;
+    public static double AUTO_TURN_MAX_POWER = 0.4;
+    public static double AUTO_TURN_MIN_POWER = 0.08;
+    public static double AUTO_TURN_TOLERANCE_DEG = 1.5;
+
+    // Shoot-and-park auto (start squared on the alliance wall at tile A4, facing the field).
+    // Heading is counterclockwise-positive and zeroed at the start. All placeholders:
+    // measure on the field. The field is point-symmetric, so the same numbers should
+    // work from the matching blue start (F3).
+    public static double AUTO_AIM_HEADING_DEG = 13.0;
+    public static double AUTO_SPIN_UP_TIMEOUT_S = 3.0;
+    public static double AUTO_FEED_SECONDS = 3.0;
+    public static double AUTO_OFF_WALL_IN = 4.0;
+    // Positive = strafe right. Flip the sign if the robot strafes away from the loading zone.
+    public static double AUTO_STRAFE_TO_ZONE_IN = 19.0;
 }

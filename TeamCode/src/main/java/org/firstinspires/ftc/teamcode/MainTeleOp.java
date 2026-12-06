@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.bylazar.telemetry.JoinedTelemetry;
+import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.commands.MecanumDriveCommand;
@@ -35,6 +37,12 @@ public class MainTeleOp extends NextFTCOpMode {
 
     private boolean lastSpinTrigger = false;
     private boolean lastFeedTrigger = false;
+
+    @Override
+    public void onInit() {
+        // Send telemetry to both the Driver Station and the Panels dashboard.
+        telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
+    }
 
     @Override
     public void onStartButtonPressed() {
