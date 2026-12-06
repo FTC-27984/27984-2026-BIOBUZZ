@@ -38,10 +38,10 @@ public class MainTeleOp extends NextFTCOpMode {
 
     @Override
     public void onUpdate() {
-        if (gamepad1.rightTriggerWasPressed()) {
+        if (gamepad1.dpadUpWasPressed()) {
             CommandManager.INSTANCE.scheduleCommand(IntakeSubsystem.INSTANCE.toggle());
         }
-        if (gamepad1.leftTriggerWasPressed()) {
+        if (gamepad1.dpadDownWasPressed()) {
             CommandManager.INSTANCE.scheduleCommand(IntakeSubsystem.INSTANCE.reverse());
         }
 
