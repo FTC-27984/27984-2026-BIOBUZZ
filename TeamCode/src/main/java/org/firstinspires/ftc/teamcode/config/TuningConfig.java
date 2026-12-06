@@ -40,4 +40,10 @@ public class TuningConfig {
     public static double SHOOTER_KS = 0.0;
     // Flip if the flywheel spins backwards (pieces should go up the hood).
     public static boolean SHOOTER_REVERSED = false;
+
+    // Indexer - REV Smart Robot Servo. Positions are 0.0 to 1.0.
+    // Standard (angle) mode: set these to the blocking and open angles.
+    // Continuous mode: hold = 0.5 (stopped), feed = 1.0 (or 0.0 if it spins backwards).
+    public static double INDEXER_HOLD_POSITION = 0.5;
+    public static double INDEXER_FEED_POSITION = 1.0;
 }

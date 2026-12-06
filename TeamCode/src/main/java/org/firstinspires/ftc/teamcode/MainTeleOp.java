@@ -6,6 +6,7 @@ import org.firstinspires.ftc.teamcode.commands.MecanumDriveCommand;
 import org.firstinspires.ftc.teamcode.components.LogoStreamComponent;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.DrivetrainSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.IndexerSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 
 import dev.nextftc.core.commands.CommandManager;
@@ -23,10 +24,17 @@ public class MainTeleOp extends NextFTCOpMode {
                 new SubsystemComponent(
                         DrivetrainSubsystem.INSTANCE,
                         ShooterSubsystem.INSTANCE,
+                        IndexerSubsystem.INSTANCE,
                         IntakeSubsystem.INSTANCE
                 )
         );
     }
+
+    // Triggers are analog (0 to 1), so count one as pressed once it's past halfway.
+    private static final double TRIGGER_THRESHOLD = 0.5;
+
+    private boolean lastSpinTrigger = false;
+    private boolean lastFeedTrigger = false;
 
     @Override
     public void onStartButtonPressed() {
@@ -42,12 +50,22 @@ public class MainTeleOp extends NextFTCOpMode {
             CommandManager.INSTANCE.scheduleCommand(IntakeSubsystem.INSTANCE.reverse());
         }
 
-        // Gamepad 2: A toggles the flywheel on/off, B always stops it.
-        if (gamepad2.aWasPressed()) {
-            CommandManager.INSTANCE.scheduleCommand(ShooterSubsystem.INSTANCE.toggle());
-        }
-        if (gamepad2.bWasPressed()) {
+        // Gamepad 2: hold right trigger to spin the flywheel, hold left trigger to feed.
+        // The indexer only feeds once the flywheel is at speed.
+        boolean spinTrigger = gamepad2.right_trigger > TRIGGER_THRESHOLD;
+        if (spinTrigger && !lastSpinTrigger) {
+            CommandManager.INSTANCE.scheduleCommand(ShooterSubsystem.INSTANCE.spinUp());
+        } else if (!spinTrigger && lastSpinTrigger) {
             CommandManager.INSTANCE.scheduleCommand(ShooterSubsystem.INSTANCE.stop());
         }
+        lastSpinTrigger = spinTrigger;
+
+        boolean feedTrigger = gamepad2.left_trigger > TRIGGER_THRESHOLD;
+        if (feedTrigger && !lastFeedTrigger) {
+            CommandManager.INSTANCE.scheduleCommand(IndexerSubsystem.INSTANCE.startFeeding());
+        } else if (!feedTrigger && lastFeedTrigger) {
+            CommandManager.INSTANCE.scheduleCommand(IndexerSubsystem.INSTANCE.stopFeeding());
+        }
+        lastFeedTrigger = feedTrigger;
     }
 }
