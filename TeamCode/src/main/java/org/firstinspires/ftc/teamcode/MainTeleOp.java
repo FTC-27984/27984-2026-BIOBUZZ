@@ -75,5 +75,8 @@ public class MainTeleOp extends NextFTCOpMode {
             CommandManager.INSTANCE.scheduleCommand(IndexerSubsystem.INSTANCE.stopFeeding());
         }
         lastFeedTrigger = feedTrigger;
+
+        // Send this loop's telemetry once every subsystem has added its lines.
+        telemetry.update();
     }
 }

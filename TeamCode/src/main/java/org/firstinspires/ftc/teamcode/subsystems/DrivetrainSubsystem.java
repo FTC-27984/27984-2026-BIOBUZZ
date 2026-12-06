@@ -83,13 +83,11 @@ public class DrivetrainSubsystem implements Subsystem {
         ActiveOpMode.telemetry().addData("FR power", frontRight.getPower());
         ActiveOpMode.telemetry().addData("BL power", backLeft.getPower());
         ActiveOpMode.telemetry().addData("BR power", backRight.getPower());
-        ActiveOpMode.telemetry().addData("Build", "FR-reversed test");
         ActiveOpMode.telemetry().addData("Heading (deg)", Math.toDegrees(getHeadingRadians()));
         ActiveOpMode.telemetry().addData("Forward ticks", forwardTicks());
         ActiveOpMode.telemetry().addData("Strafe ticks", strafeTicks());
         ActiveOpMode.telemetry().addData("Forward (in)", getForwardInches());
         ActiveOpMode.telemetry().addData("Strafe (in)", getStrafeInches());
-        ActiveOpMode.telemetry().update();
     }
 
     /** Robot heading in radians, counterclockwise positive, as of this loop's periodic(). */
@@ -144,20 +142,21 @@ public class DrivetrainSubsystem implements Subsystem {
     }
 
     // Inverse of the mixing in setDrivePowers: fl = f + s, fr = f - s, bl = f - s, br = f + s.
-    private double forwardTicks() {
+    // Returns {forward, strafe} in ticks since the last resetDriveEncoders().
+    private double[] driveTicks() {
         double fl = frontLeftMotor.getCurrentPosition() - flBase;
         double fr = rightSign() * (frontRightMotor.getCurrentPosition() - frBase);
         double bl = backLeftMotor.getCurrentPosition() - blBase;
         double br = rightSign() * (backRightMotor.getCurrentPosition() - brBase);
-        return (fl + fr + bl + br) / 4.0;
+        return new double[] {(fl + fr + bl + br) / 4.0, (fl - fr - bl + br) / 4.0};
+    }
+
+    private double forwardTicks() {
+        return driveTicks()[0];
     }
 
     private double strafeTicks() {
-        double fl = frontLeftMotor.getCurrentPosition() - flBase;
-        double fr = rightSign() * (frontRightMotor.getCurrentPosition() - frBase);
-        double bl = backLeftMotor.getCurrentPosition() - blBase;
-        double br = rightSign() * (backRightMotor.getCurrentPosition() - brBase);
-        return (fl - fr - bl + br) / 4.0;
+        return driveTicks()[1];
     }
 
     /** Inches driven forward (negative = backward) since the last resetDriveEncoders(). */

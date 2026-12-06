@@ -48,12 +48,21 @@ Measure where it actually ended up versus where it should be, and adjust the dis
 
 Put `AUTO_FEED_SECONDS` back to 3 and `AUTO_SPIN_UP_TIMEOUT_S` back to 3.
 
+First set up shot counting, which lets the auto stop feeding as soon as all 4 are out:
+
+1. In Main TeleOp, open a Panels graph of `Shooter velocity (tps)` and shoot a few pollen.
+2. Note how far the speed dips on each shot. Set `SHOOTER_SHOT_DROP_TPS` to about half that dip (it must be bigger than `SHOOTER_VELOCITY_TOLERANCE`).
+3. Shoot 4 more and check **Shots counted** goes up by exactly 4. If it counts too many, raise the drop; too few, lower it.
+
+Then tune the shot itself:
+
 1. Square the robot against the wall on the A4 tape mark, facing the field, with 4 pollen loaded.
 2. Run the auto and watch where the shots land.
 3. Adjust **one thing at a time**:
    - Shots go left or right: change `AUTO_AIM_HEADING_DEG` by 1-2°
    - Shots are short or long: change `SHOOTER_TARGET_VELOCITY`
-   - Not all 4 leave the robot: raise `AUTO_FEED_SECONDS`
+   - Not all 4 leave the robot: check **Shots counted**. If it reached 4 early, raise `SHOOTER_SHOT_DROP_TPS`; otherwise raise `AUTO_FEED_SECONDS` (the time limit)
+   - Robot shoots while still turning: raise `AUTO_TURN_SETTLE_S`
 4. Once it looks good, do **10 runs in a row** and write down how many of the 4 go in each time.
 
 - [ ] At least 3 of 4 go in on most runs
@@ -84,4 +93,4 @@ Log each run:
 - **Battery:** test with a battery around 12.5-13 V, because that's what you'll have at matches. If results change a lot as the battery drains, write it down.
 - **Wheel slip:** if distances are inconsistent, lower `AUTO_DRIVE_MAX_POWER`.
 - **Blue side:** the field should be point-symmetric, so the same numbers should work from tile F3. Check this with a few runs before relying on it.
-- **Partner robot:** agree before each match who starts on A4 and who takes another spot.
+- **Partner robot:** agree before each match who starts on A4 and who takes another spot. If your paths could cross, set `AUTO_START_DELAY_S` in Panels so one robot waits.

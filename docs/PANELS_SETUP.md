@@ -21,6 +21,12 @@ public void onInit() {
     // Send telemetry to both the Driver Station and Panels.
     telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
 }
+
+@Override
+public void onUpdate() {
+    // Subsystems only add lines; the OpMode sends them once per loop.
+    telemetry.update();
+}
 ```
 
 `MainTeleOp` and `ShootParkAuto` already do this. Add the same lines to any new OpMode you want to watch in Panels.
@@ -69,6 +75,7 @@ In any OpMode with the `JoinedTelemetry` line:
 | Page loads but is empty or stale | Refresh the page. Restart the robot app from the Driver Station if needed. |
 | TuningConfig doesn't appear | Make sure the class still has `@Configurable` and the fields are `public static` (not `final`). Redeploy. |
 | Telemetry panel is empty | Add the `JoinedTelemetry` line to that OpMode's `onInit()` (see above). |
+| Telemetry is empty everywhere, even on the Driver Station | The OpMode is missing `telemetry.update()` in `onUpdate()` (see above). |
 | Value changed but robot didn't change | It may only be read when the OpMode starts. Stop and re-run the OpMode. |
 | Good values disappeared | The robot restarted. Copy values into `TuningConfig.java` once they work. |
 
