@@ -24,12 +24,20 @@ public class TuningConfig {
     public static RevHubOrientationOnRobot.UsbFacingDirection HUB_USB_FACING_DIRECTION =
             RevHubOrientationOnRobot.UsbFacingDirection.BACKWARD;
 
-    // Catapult - launch kinematics not yet finalized, tune against real hardware
-    public static double CATAPULT_FIRE_POWER = 1.0;
-    public static int CATAPULT_FIRE_POSITION = 1500;
-    public static int CATAPULT_READY_POSITION = 0;
-    public static int CATAPULT_TOLERANCE = 20;
-    // Catapult motor current draw above which it's treated as stalled and cut - placeholder,
-    // set from the GoBilda Yellow Jacket's free/stall current spec once tuned.
-    public static double CATAPULT_STALL_CURRENT_AMPS = 5.0;
+    // Shooter - single-motor flywheel. Velocities are encoder ticks per second.
+    // Motor: REV HD Hex on an UltraPlanetary gearbox at 1:1 (no cartridges), which has a
+    // free speed of 6000 RPM and 28 ticks/rev, so it tops out near 2800 tps and kV starts at
+    // about 1/2800. Under load it will run a bit slower, so keep the target below ~2500.
+    // Spec: 12V, 0.4A no-load, 8.5A stall, 0.105 Nm stall torque, 15W max output.
+    // No-load draw is ~5% of stall, so if the wheel undershoots at low speeds try kS ~0.05.
+    // Placeholders: tune kV first, then add kP.
+    public static double SHOOTER_TARGET_VELOCITY = 2000.0;
+    public static double SHOOTER_VELOCITY_TOLERANCE = 50.0;
+    public static double SHOOTER_KP = 0.0005;
+    public static double SHOOTER_KI = 0.0;
+    public static double SHOOTER_KD = 0.0;
+    public static double SHOOTER_KV = 0.00036;
+    public static double SHOOTER_KS = 0.0;
+    // Flip if the flywheel spins backwards (pieces should go up the hood).
+    public static boolean SHOOTER_REVERSED = false;
 }

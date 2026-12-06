@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.commands.MecanumDriveCommand;
 import org.firstinspires.ftc.teamcode.components.LogoStreamComponent;
-import org.firstinspires.ftc.teamcode.subsystems.CatapultSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.DrivetrainSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 
@@ -22,14 +22,11 @@ public class MainTeleOp extends NextFTCOpMode {
                 LogoStreamComponent.INSTANCE,
                 new SubsystemComponent(
                         DrivetrainSubsystem.INSTANCE,
-                        CatapultSubsystem.INSTANCE,
+                        ShooterSubsystem.INSTANCE,
                         IntakeSubsystem.INSTANCE
                 )
         );
     }
-
-    private boolean lastFireButton = false;
-    private boolean lastReadyButton = false;
 
     @Override
     public void onStartButtonPressed() {
@@ -45,16 +42,12 @@ public class MainTeleOp extends NextFTCOpMode {
             CommandManager.INSTANCE.scheduleCommand(IntakeSubsystem.INSTANCE.reverse());
         }
 
-        boolean fireNow = gamepad2.a;
-        if (fireNow && !lastFireButton) {
-            CommandManager.INSTANCE.scheduleCommand(CatapultSubsystem.INSTANCE.fire);
+        // Gamepad 2: A toggles the flywheel on/off, B always stops it.
+        if (gamepad2.aWasPressed()) {
+            CommandManager.INSTANCE.scheduleCommand(ShooterSubsystem.INSTANCE.toggle());
         }
-        lastFireButton = fireNow;
-
-        boolean readyNow = gamepad2.b;
-        if (readyNow && !lastReadyButton) {
-            CommandManager.INSTANCE.scheduleCommand(CatapultSubsystem.INSTANCE.ready);
+        if (gamepad2.bWasPressed()) {
+            CommandManager.INSTANCE.scheduleCommand(ShooterSubsystem.INSTANCE.stop());
         }
-        lastReadyButton = readyNow;
     }
 }
