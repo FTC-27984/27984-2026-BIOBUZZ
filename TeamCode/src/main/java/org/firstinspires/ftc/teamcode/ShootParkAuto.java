@@ -13,8 +13,10 @@ import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 
 import dev.nextftc.core.commands.CommandManager;
 import dev.nextftc.core.commands.delays.Delay;
+import dev.nextftc.core.commands.delays.WaitUntil;
 import dev.nextftc.core.commands.groups.ParallelGroup;
 import dev.nextftc.core.commands.groups.SequentialGroup;
+import dev.nextftc.core.commands.utility.InstantCommand;
 import dev.nextftc.core.components.SubsystemComponent;
 import dev.nextftc.ftc.NextFTCOpMode;
 import dev.nextftc.ftc.components.BulkReadComponent;
@@ -51,10 +53,18 @@ public class ShootParkAuto extends NextFTCOpMode {
     }
 
     @Override
+    public void onUpdate() {
+        // Send this loop's telemetry once every subsystem has added its lines.
+        telemetry.update();
+    }
+
+    @Override
     public void onStartButtonPressed() {
         DrivetrainSubsystem.INSTANCE.resetYaw();
 
         CommandManager.INSTANCE.scheduleCommand(new SequentialGroup(
+                // Optional wait so we don't collide with an alliance partner.
+                new Delay(TuningConfig.AUTO_START_DELAY_S),
                 // Spin up the flywheel while turning toward the hive.
                 new ParallelGroup(
                         ShooterSubsystem.INSTANCE.spinUpAndWait().endAfter(TuningConfig.AUTO_SPIN_UP_TIMEOUT_S),
@@ -62,8 +72,11 @@ public class ShootParkAuto extends NextFTCOpMode {
                 ),
                 // Feed all four. The indexer only lets pieces through while the flywheel is
                 // at speed, so it pauses on its own while the wheel recovers between shots.
+                // Stop once every shot is counted, with a time limit as a backup.
+                new InstantCommand(ShooterSubsystem.INSTANCE::resetShotCount),
                 IndexerSubsystem.INSTANCE.startFeeding(),
-                new Delay(TuningConfig.AUTO_FEED_SECONDS),
+                new WaitUntil(() -> ShooterSubsystem.INSTANCE.getShotCount() >= TuningConfig.AUTO_SHOT_COUNT)
+                        .endAfter(TuningConfig.AUTO_FEED_SECONDS),
                 IndexerSubsystem.INSTANCE.stopFeeding(),
                 ShooterSubsystem.INSTANCE.stop(),
                 // Square back up, step off the wall (LEAVE), then strafe into the zone (PARK).

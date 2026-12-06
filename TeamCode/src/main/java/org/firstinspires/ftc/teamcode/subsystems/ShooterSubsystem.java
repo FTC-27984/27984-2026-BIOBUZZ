@@ -32,6 +32,12 @@ public class ShooterSubsystem implements Subsystem {
     /** Goal speed in encoder ticks per second. 0 means the flywheel is off. */
     private double targetVelocity = 0.0;
 
+    // Shot counting: each piece that goes through briefly drags the wheel speed down.
+    // A shot is counted when the speed falls SHOOTER_SHOT_DROP_TPS below target after
+    // having been at speed, and the counter re-arms once the wheel is back at speed.
+    private int shotCount = 0;
+    private boolean shotArmed = false;
+
     private ShooterSubsystem() {
     }
 
@@ -52,6 +58,8 @@ public class ShooterSubsystem implements Subsystem {
             flywheel.reverse();
         }
         targetVelocity = 0.0;
+        shotCount = 0;
+        shotArmed = false;
         flywheel.setPower(0.0);
     }
 
@@ -69,10 +77,31 @@ public class ShooterSubsystem implements Subsystem {
             flywheel.setPower(Math.max(0.0, Math.min(1.0, power)));
         }
 
+        if (!isRunning()) {
+            // Disarm while off, so spinning back up from a stop isn't counted as a shot.
+            shotArmed = false;
+        } else if (isAtSpeed()) {
+            shotArmed = true;
+        } else if (shotArmed
+                && velocity < targetVelocity - TuningConfig.SHOOTER_SHOT_DROP_TPS) {
+            shotCount++;
+            shotArmed = false;
+        }
+
         ActiveOpMode.telemetry().addData("Shooter target (tps)", targetVelocity);
         ActiveOpMode.telemetry().addData("Shooter velocity (tps)", velocity);
         ActiveOpMode.telemetry().addData("Shooter power", flywheel.getPower());
         ActiveOpMode.telemetry().addData("Shooter at speed", isAtSpeed());
+        ActiveOpMode.telemetry().addData("Shots counted", shotCount);
+    }
+
+    /** Pieces shot since the last resetShotCount(), estimated from flywheel speed drops. */
+    public int getShotCount() {
+        return shotCount;
+    }
+
+    public void resetShotCount() {
+        shotCount = 0;
     }
 
     public boolean isRunning() {

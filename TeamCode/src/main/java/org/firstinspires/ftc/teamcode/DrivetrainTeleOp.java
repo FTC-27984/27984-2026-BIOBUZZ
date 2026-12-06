@@ -29,4 +29,10 @@ public class DrivetrainTeleOp extends NextFTCOpMode {
     public void onStartButtonPressed() {
         CommandManager.INSTANCE.scheduleCommand(new MecanumDriveCommand());
     }
+
+    @Override
+    public void onUpdate() {
+        // Send this loop's telemetry once every subsystem has added its lines.
+        telemetry.update();
+    }
 }

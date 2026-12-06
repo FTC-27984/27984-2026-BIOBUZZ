@@ -40,6 +40,10 @@ public class TuningConfig {
     public static double SHOOTER_KS = 0.0;
     // Flip if the flywheel spins backwards (pieces should go up the hood).
     public static boolean SHOOTER_REVERSED = false;
+    // A shot is counted when the wheel drops this far below target (after being at speed).
+    // Watch "Shooter velocity (tps)" in a Panels graph while shooting and set this to about
+    // half the typical dip. Must be bigger than SHOOTER_VELOCITY_TOLERANCE.
+    public static double SHOOTER_SHOT_DROP_TPS = 150.0;
 
     // Indexer - REV Smart Robot Servo. Positions are 0.0 to 1.0.
     // Standard (angle) mode: set these to the blocking and open angles.
@@ -67,13 +71,20 @@ public class TuningConfig {
     public static double AUTO_TURN_MAX_POWER = 0.4;
     public static double AUTO_TURN_MIN_POWER = 0.08;
     public static double AUTO_TURN_TOLERANCE_DEG = 1.5;
+    // How long the heading must stay within tolerance before a turn counts as finished.
+    public static double AUTO_TURN_SETTLE_S = 0.15;
 
     // Shoot-and-park auto (start squared on the alliance wall at tile A4, facing the field).
     // Heading is counterclockwise-positive and zeroed at the start. All placeholders:
     // measure on the field. The field is point-symmetric, so the same numbers should
     // work from the matching blue start (F3).
+    // Wait this long after START before moving, e.g. to stay out of a partner's way.
+    public static double AUTO_START_DELAY_S = 0.0;
     public static double AUTO_AIM_HEADING_DEG = 13.0;
     public static double AUTO_SPIN_UP_TIMEOUT_S = 3.0;
+    // Feeding stops once AUTO_SHOT_COUNT shots are counted, or after AUTO_FEED_SECONDS
+    // at most (in case a shot isn't detected or the wheel never reaches speed).
+    public static int AUTO_SHOT_COUNT = 4;
     public static double AUTO_FEED_SECONDS = 3.0;
     public static double AUTO_OFF_WALL_IN = 4.0;
     // Positive = strafe right. Flip the sign if the robot strafes away from the loading zone.
