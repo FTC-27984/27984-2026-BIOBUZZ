@@ -31,7 +31,7 @@ import dev.nextftc.ftc.components.BulkReadComponent;
  * so squaring the robot on the wall is what makes the aim turn repeatable.
  *
  * Aiming: a rough IMU turn puts the hive in view, then the camera reads the AprilTags
- * under our alliance's scoring face and the robot turns to point at its center. If the
+ * under our alliance's upward-facing CELL and the robot turns to point at its opening. If the
  * camera doesn't see it in time, the robot shoots at the IMU heading.
  *
  * The camera needs to know which alliance's face to aim at, so there's one OpMode per

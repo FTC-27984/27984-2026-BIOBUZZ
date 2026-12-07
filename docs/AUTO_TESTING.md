@@ -9,7 +9,7 @@ All numbers below live in [`TuningConfig.java`](../TeamCode/src/main/java/org/fi
 - Practice field tiles with the perimeter wall (at least the alliance wall and tiles A4/A5)
 - Tape to mark the start spot and the loading zone (23 in wide x 11 in deep, against the wall on tile A5)
 - A tape measure
-- 4 pollen, and a hive if you have one (a box at the right height works for aim practice)
+- 4 pollen, and a hive if you have one (a box at the right height works for drive and shot practice). Camera aiming (step 4) needs the real hive, or at least printed AprilTags from FIRST's field resources mounted face-down at the same height and tilt. Set the hive up the way it starts a match: red's audience-side CELL tipped up, blue's opposite-side CELL tipped up.
 - A fully charged battery, and a spare. Low batteries change how far the robot drives.
 
 ## 1. Check the hardware (on blocks, wheels off the ground)
@@ -48,10 +48,11 @@ Measure where it actually ended up versus where it should be, and adjust the dis
 
 Needs the C270 mounted (see the "Camera" section of SETUP.md) and the hive in place. Put the robot on the start tile and init the auto for your alliance ("Shoot + Park Red" or "Shoot + Park Blue"). Open the DS three-dot menu → **Camera Stream** to see what the camera sees.
 
-- [ ] **Detection:** during init, telemetry shows a **Hive RED SCORING** line (or BLUE SCORING) with a steady bearing. Write down which hive faces show up from the start tile, and what percent of each face's tags.
+- [ ] **Detection:** during init, telemetry shows a **Hive** line marked **UP** for your alliance's upward CELL (at the start of a match that's RED AUDIENCE for red, BLUE SCORING for blue), with a steady bearing, and **Vision target seen** = true. Write down which CELLS show up from the start tile, and what percent of each one's tags. If the tags look gray or the line flickers, raise `VISION_EXPOSURE_MS` / `VISION_GAIN`: the tags face down and sit in the hive's shadow.
 - [ ] **Blur:** turn the robot slowly by hand. If the hive line flickers out, lower `VISION_EXPOSURE_MS` and raise `VISION_GAIN` until it holds.
-- [ ] **Bearing:** turn the robot about 5° by hand. The bearing changes by about 5°, and it goes **up** when you turn the robot clockwise (the hive moves left in the picture). If it goes the wrong way, the camera is mounted upside down or mirrored.
+- [ ] **Bearing:** first set `VISION_CAMERA_PITCH_DEG` to the camera's measured tilt. Then turn the robot about 5° by hand. The bearing changes by about 5° (if it changes by noticeably more or less, the tilt setting is off), and it goes **up** when you turn the robot clockwise (the hive moves left in the picture). If it goes the wrong way, the camera is mounted upside down or mirrored.
 - [ ] **Aim:** run the auto with shooting disabled (as in step 3). After the rough turn, the **Aim** line shows the bearing and the robot turns to face the center of the hive. Try it from a few slightly different starting angles; it should end up pointed the same way each time.
+- [ ] **After a tip:** tip your hive to its other position by hand. The **UP** mark moves to your other CELL, and the aim follows it.
 - [ ] **Fallback:** cover the camera and run it again. **Aim** says "hive not seen" and the auto carries on at the IMU heading without stalling.
 
 Once shooting works (step 5), adjust `AIM_TRIM_DEG` until shots land centered left to right.
@@ -105,4 +106,5 @@ Log each run:
 - **Battery:** test with a battery around 12.5-13 V, because that's what you'll have at matches. If results change a lot as the battery drains, write it down.
 - **Wheel slip:** if distances are inconsistent, lower `AUTO_DRIVE_MAX_POWER`.
 - **Blue side:** the field should be point-symmetric, so the same numbers should work from tile F3. Check this with a few runs before relying on it.
+- **Camera:** glare from the arena lights on the clear plastic under each CELL can wash out a tag. If the hive line drops out at certain spots, try a slightly different start angle or more exposure. If the camera gets bumped, re-measure `VISION_CAMERA_PITCH_DEG` and re-check `AIM_TRIM_DEG`.
 - **Partner robot:** agree before each match who starts on A4 and who takes another spot. If your paths could cross, set `AUTO_START_DELAY_S` in Panels so one robot waits.
