@@ -1,18 +1,20 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.teleop;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 
+import dev.nextftc.core.components.BindingsComponent;
 import dev.nextftc.core.components.SubsystemComponent;
 import dev.nextftc.ftc.Gamepads;
+import dev.nextftc.ftc.ActiveOpMode;
 import dev.nextftc.ftc.NextFTCOpMode;
 import dev.nextftc.ftc.components.BulkReadComponent;
 
 /*
 Controls:
-rightBumper to toggle on and off
-leftBumper to reverse intake
+dpad up to toggle on and off
+dpad down to reverse intake
  */
 
 @TeleOp(name = "Intake TeleOp")
@@ -21,18 +23,26 @@ public class IntakeTeleOp extends NextFTCOpMode {
     public IntakeTeleOp() {
         addComponents(
                 BulkReadComponent.INSTANCE,
+                BindingsComponent.INSTANCE,
                 new SubsystemComponent(IntakeSubsystem.INSTANCE)
         );
     }
 
     @Override
     public void onStartButtonPressed() {
-        // Right bumper: on/off
-        Gamepads.gamepad1().rightBumper()
+        // Gamepad 2, same as Main TeleOp. D-pad up: on/off
+        Gamepads.gamepad2().dpadUp()
                 .whenBecomesTrue(IntakeSubsystem.INSTANCE.toggle());
 
-        // Left bumper: change direction (stays "on" if it was on)
-        Gamepads.gamepad1().leftBumper()
+        // D-pad down: change direction (stays "on" if it was on)
+        Gamepads.gamepad2().dpadDown()
                 .whenBecomesTrue(IntakeSubsystem.INSTANCE.reverse());
+    }
+
+    @Override
+    public void onUpdate() {
+        // Nothing else in this OpMode calls update(), so the data added in
+        // IntakeSubsystem.periodic() never gets sent without this.
+        ActiveOpMode.telemetry().update();
     }
 }

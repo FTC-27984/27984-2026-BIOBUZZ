@@ -43,6 +43,9 @@ public class DrivetrainSubsystem implements Subsystem {
     // and cached rather than queried separately by telemetry and the drive command.
     private double headingRadians = 0.0;
 
+    // Encoder readings at the last resetDriveEncoders(), so distances are relative to that.
+    private double flBase, frBase, blBase, brBase;
+
     private DrivetrainSubsystem() {
     }
 
@@ -80,9 +83,11 @@ public class DrivetrainSubsystem implements Subsystem {
         ActiveOpMode.telemetry().addData("FR power", frontRight.getPower());
         ActiveOpMode.telemetry().addData("BL power", backLeft.getPower());
         ActiveOpMode.telemetry().addData("BR power", backRight.getPower());
-        ActiveOpMode.telemetry().addData("Build", "FR-reversed test");
         ActiveOpMode.telemetry().addData("Heading (deg)", Math.toDegrees(getHeadingRadians()));
-        ActiveOpMode.telemetry().update();
+        ActiveOpMode.telemetry().addData("Forward ticks", forwardTicks());
+        ActiveOpMode.telemetry().addData("Strafe ticks", strafeTicks());
+        ActiveOpMode.telemetry().addData("Forward (in)", getForwardInches());
+        ActiveOpMode.telemetry().addData("Strafe (in)", getStrafeInches());
     }
 
     /** Robot heading in radians, counterclockwise positive, as of this loop's periodic(). */
@@ -122,5 +127,45 @@ public class DrivetrainSubsystem implements Subsystem {
 
     public void stop() {
         setDrivePowers(0.0, 0.0, 0.0);
+    }
+
+    /** Makes the current wheel positions the zero point for getForwardInches/getStrafeInches. */
+    public void resetDriveEncoders() {
+        flBase = frontLeftMotor.getCurrentPosition();
+        frBase = frontRightMotor.getCurrentPosition();
+        blBase = backLeftMotor.getCurrentPosition();
+        brBase = backRightMotor.getCurrentPosition();
+    }
+
+    private double rightSign() {
+        return TuningConfig.FLIP_RIGHT_ENCODERS ? -1.0 : 1.0;
+    }
+
+    // Inverse of the mixing in setDrivePowers: fl = f + s, fr = f - s, bl = f - s, br = f + s.
+    // Returns {forward, strafe} in ticks since the last resetDriveEncoders().
+    private double[] driveTicks() {
+        double fl = frontLeftMotor.getCurrentPosition() - flBase;
+        double fr = rightSign() * (frontRightMotor.getCurrentPosition() - frBase);
+        double bl = backLeftMotor.getCurrentPosition() - blBase;
+        double br = rightSign() * (backRightMotor.getCurrentPosition() - brBase);
+        return new double[] {(fl + fr + bl + br) / 4.0, (fl - fr - bl + br) / 4.0};
+    }
+
+    private double forwardTicks() {
+        return driveTicks()[0];
+    }
+
+    private double strafeTicks() {
+        return driveTicks()[1];
+    }
+
+    /** Inches driven forward (negative = backward) since the last resetDriveEncoders(). */
+    public double getForwardInches() {
+        return forwardTicks() / TuningConfig.DRIVE_TICKS_PER_INCH;
+    }
+
+    /** Inches strafed right (negative = left) since the last resetDriveEncoders(). */
+    public double getStrafeInches() {
+        return strafeTicks() / TuningConfig.STRAFE_TICKS_PER_INCH;
     }
 }
