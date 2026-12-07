@@ -1,6 +1,9 @@
 # Autonomous
 
-There's one auto: **Shoot + Park**. Pick **Red** or **Blue** on the Driver Station to match your alliance.
+There are two autos:
+
+- **Shoot + Park** (the main one). Pick **Red** or **Blue** on the Driver Station to match your alliance.
+- **Drive Forward**, a backup for when the shooter or camera is down. See [Drive Forward](#drive-forward) at the bottom.
 
 ## What it does
 
@@ -51,3 +54,14 @@ Then do **10 runs in a row**, set up exactly like a match:
 - Test blue too. The same numbers should work from F3, but check a few runs.
 - If results change as the battery drains, write it down.
 - Bright arena lights can wash out the tags. Try a slightly different start angle or more exposure.
+
+## Drive Forward
+
+A backup that only scores LEAVE (3 points). Use it if Shoot + Park can't run.
+
+1. Waits `AUTO_START_DELAY_S` (normally 0)
+2. Drives straight forward `AUTO_LEAVE_FORWARD_IN` inches, holding its starting heading
+
+**Setup:** pick **Drive Forward**, then put the robot squared against the alliance wall, facing the field, with a clear path ahead. It works from either alliance.
+
+**Testing:** tune auto driving first ([TUNING.md](TUNING.md) section 6). Then check that it ends **not touching the wall**, drives straight, and stays out of your partner's path. Change `AUTO_LEAVE_FORWARD_IN` if it doesn't.

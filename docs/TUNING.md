@@ -123,6 +123,7 @@ See [AUTO.md](AUTO.md) for the full test. The numbers:
 | `AUTO_STRAFE_TO_ZONE_IN` | How far it strafes into the loading zone | It doesn't end in the zone. Flip the sign if it goes the wrong way |
 | `AUTO_FEED_SECONDS` | Max time spent feeding | Not all 4 pollen leave the robot |
 | `AUTO_START_DELAY_S` | Wait before moving | Your partner robot is in the way |
+| `AUTO_LEAVE_FORWARD_IN` | How far the Drive Forward backup auto drives | It's still touching the wall, or it runs into something |
 
 ## Leave these alone
 
