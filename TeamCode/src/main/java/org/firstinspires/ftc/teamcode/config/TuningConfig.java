@@ -89,7 +89,10 @@ public class TuningConfig {
     public static double AUTO_OFF_WALL_IN = 4.0;
     // Positive = strafe right. Flip the sign if the robot strafes away from the loading zone.
     public static double AUTO_STRAFE_TO_ZONE_IN = 19.0;
+
+    // Drive-forward auto (LEAVE only). Placeholder: measure on the field.
     public static double AUTO_LEAVE_FORWARD_IN = 24.0;
+
     // Vision: Logitech C270 reading the AprilTags under the hive to fine-tune the aim.
     // Positive trim turns the aim counterclockwise (left). Shoot, then adjust this until
     // shots land centered left to right.
