@@ -89,4 +89,23 @@ public class TuningConfig {
     public static double AUTO_OFF_WALL_IN = 4.0;
     // Positive = strafe right. Flip the sign if the robot strafes away from the loading zone.
     public static double AUTO_STRAFE_TO_ZONE_IN = 19.0;
+
+    // Vision: Logitech C270 reading the AprilTags under the hive to fine-tune the aim.
+    // Positive trim turns the aim counterclockwise (left). Shoot, then adjust this until
+    // shots land centered left to right.
+    public static double AIM_TRIM_DEG = 0.0;
+    // How far the camera sits to the right of the shooter's center, in inches (negative
+    // if it's to the left). Leave at 0 if the camera is centered over the shooter.
+    public static double VISION_CAMERA_OFFSET_RIGHT_IN = 0.0;
+    // How long to hold still and average camera frames before correcting the aim.
+    public static double VISION_SETTLE_S = 0.25;
+    // Give up on the camera and shoot at the IMU heading if the hive isn't seen by then.
+    public static double VISION_TIMEOUT_S = 0.5;
+    // A short exposure stops motion blur, and gain brightens the picture back up. Watch
+    // the DS Camera Stream while tuning. Exposure 0 or less = camera's automatic mode.
+    // C270 gain runs 0 to 255; out-of-range values are clamped.
+    public static double VISION_EXPOSURE_MS = 6.0;
+    public static int VISION_GAIN = 200;
+    // Detect on a downscaled image. Higher is faster but sees tags at a shorter range.
+    public static double VISION_DECIMATION = 2.0;
 }

@@ -6,7 +6,7 @@ Panels is a web dashboard for the robot. From a laptop's browser you can change 
 
 - **Dependency:** `TeamCode/build.gradle` has `implementation "com.bylazar:fullpanels:1.0.6"`, and the Panels maven repo is in `build.dependencies.gradle`.
 - **Configurables:** [`TuningConfig.java`](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/TuningConfig.java) is marked `@Configurable`, so every `public static` number and boolean in it shows up in Panels.
-- **Telemetry:** [`MainTeleOp`](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/MainTeleOp.java) and [`ShootParkAuto`](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/ShootParkAuto.java) send their telemetry to Panels as well as the Driver Station (see below).
+- **Telemetry:** [`MainTeleOp`](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/teleop/MainTeleOp.java) and [`ShootParkAuto`](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ShootParkAuto.java) send their telemetry to Panels as well as the Driver Station (see below).
 
 ## Telemetry in Panels
 

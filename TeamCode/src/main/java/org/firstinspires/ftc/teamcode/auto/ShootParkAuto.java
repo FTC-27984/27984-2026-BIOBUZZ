@@ -1,15 +1,16 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.auto;
 
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
+import org.firstinspires.ftc.teamcode.commands.AimAtHiveCommand;
 import org.firstinspires.ftc.teamcode.commands.DriveDistanceCommand;
 import org.firstinspires.ftc.teamcode.commands.TurnToHeadingCommand;
 import org.firstinspires.ftc.teamcode.config.TuningConfig;
 import org.firstinspires.ftc.teamcode.subsystems.DrivetrainSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IndexerSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
 
 import dev.nextftc.core.commands.CommandManager;
 import dev.nextftc.core.commands.delays.Delay;
@@ -29,27 +30,45 @@ import dev.nextftc.ftc.components.BulkReadComponent;
  * next to the loading zone, facing into the field. The IMU heading is zeroed at start,
  * so squaring the robot on the wall is what makes the aim turn repeatable.
  *
+ * Aiming: a rough IMU turn puts the hive in view, then the camera reads the AprilTags
+ * under our alliance's scoring face and the robot turns to point at its center. If the
+ * camera doesn't see it in time, the robot shoots at the IMU heading.
+ *
+ * The camera needs to know which alliance's face to aim at, so there's one OpMode per
+ * alliance: ShootParkRedAuto and ShootParkBlueAuto. Pick the right one on the Driver
+ * Station before the match; nobody touches the controllers during auto.
+ *
  * Every distance and angle is a placeholder in TuningConfig (AUTO_*); tune them live
  * from Panels on a practice field.
  */
-@Autonomous(name = "Shoot + Park")
-public class ShootParkAuto extends NextFTCOpMode {
+public abstract class ShootParkAuto extends NextFTCOpMode {
 
-    public ShootParkAuto() {
+    private final boolean redAlliance;
+
+    protected ShootParkAuto(boolean redAlliance) {
+        this.redAlliance = redAlliance;
         addComponents(
                 BulkReadComponent.INSTANCE,
                 new SubsystemComponent(
                         DrivetrainSubsystem.INSTANCE,
                         ShooterSubsystem.INSTANCE,
-                        IndexerSubsystem.INSTANCE
+                        IndexerSubsystem.INSTANCE,
+                        VisionSubsystem.INSTANCE
                 )
         );
     }
 
     @Override
     public void onInit() {
+        VisionSubsystem.INSTANCE.setRedAlliance(redAlliance);
         // Send telemetry to both the Driver Station and the Panels dashboard.
         telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
+    }
+
+    @Override
+    public void onWaitForStart() {
+        // Show the camera's view of the hive while waiting, to check it before the match.
+        telemetry.update();
     }
 
     @Override
@@ -70,6 +89,9 @@ public class ShootParkAuto extends NextFTCOpMode {
                         ShooterSubsystem.INSTANCE.spinUpAndWait().endAfter(TuningConfig.AUTO_SPIN_UP_TIMEOUT_S),
                         new TurnToHeadingCommand(TuningConfig.AUTO_AIM_HEADING_DEG).endAfter(2.0)
                 ),
+                // Fine-tune the aim on the hive's AprilTags. Ends on its own if the camera
+                // can't see them; the time limit is a backup.
+                new AimAtHiveCommand().endAfter(TuningConfig.VISION_TIMEOUT_S + 2.5),
                 // Feed all four. The indexer only lets pieces through while the flywheel is
                 // at speed, so it pauses on its own while the wheel recovers between shots.
                 // Stop once every shot is counted, with a time limit as a backup.

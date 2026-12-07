@@ -1,6 +1,6 @@
 # Testing the Shoot + Park Auto
 
-How to get [`ShootParkAuto`](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/ShootParkAuto.java) ("Shoot + Park" on the Driver Station) working on a practice field. Do the steps in order: each one depends on the one before it.
+How to get [`ShootParkAuto`](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ShootParkAuto.java) ("Shoot + Park Red" / "Shoot + Park Blue" on the Driver Station) working on a practice field. Do the steps in order: each one depends on the one before it.
 
 All numbers below live in [`TuningConfig.java`](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/TuningConfig.java) and can be changed live from Panels (`192.168.43.1:8001`) without redeploying. Once a value works, copy it into `TuningConfig.java` so it isn't lost when the robot restarts.
 
@@ -44,7 +44,19 @@ Clear space, no shooting yet. Temporarily set `AUTO_FEED_SECONDS = 0` and `AUTO_
 
 Measure where it actually ended up versus where it should be, and adjust the distances.
 
-## 4. Tune the shot
+## 4. Aim with the camera
+
+Needs the C270 mounted (see the "Camera" section of SETUP.md) and the hive in place. Put the robot on the start tile and init the auto for your alliance ("Shoot + Park Red" or "Shoot + Park Blue"). Open the DS three-dot menu → **Camera Stream** to see what the camera sees.
+
+- [ ] **Detection:** during init, telemetry shows a **Hive RED SCORING** line (or BLUE SCORING) with a steady bearing. Write down which hive faces show up from the start tile, and what percent of each face's tags.
+- [ ] **Blur:** turn the robot slowly by hand. If the hive line flickers out, lower `VISION_EXPOSURE_MS` and raise `VISION_GAIN` until it holds.
+- [ ] **Bearing:** turn the robot about 5° by hand. The bearing changes by about 5°, and it goes **up** when you turn the robot clockwise (the hive moves left in the picture). If it goes the wrong way, the camera is mounted upside down or mirrored.
+- [ ] **Aim:** run the auto with shooting disabled (as in step 3). After the rough turn, the **Aim** line shows the bearing and the robot turns to face the center of the hive. Try it from a few slightly different starting angles; it should end up pointed the same way each time.
+- [ ] **Fallback:** cover the camera and run it again. **Aim** says "hive not seen" and the auto carries on at the IMU heading without stalling.
+
+Once shooting works (step 5), adjust `AIM_TRIM_DEG` until shots land centered left to right.
+
+## 5. Tune the shot
 
 Put `AUTO_FEED_SECONDS` back to 3 and `AUTO_SPIN_UP_TIMEOUT_S` back to 3.
 
@@ -67,13 +79,13 @@ Then tune the shot itself:
 
 - [ ] At least 3 of 4 go in on most runs
 
-## 5. Test the park
+## 6. Test the park
 
 - [ ] The robot ends **at least partly inside** the loading zone tape
 - [ ] The robot is **not touching the wall** at the end (that's needed for LEAVE)
 - [ ] The whole auto finishes with time to spare. Time it with a phone; it should be well under 30 s.
 
-## 6. Full runs, match-style
+## 7. Full runs, match-style
 
 Run the full auto **10 times in a row**, setting the robot up the way drive team will at a match: square on the wall, on the tape mark, INIT, then start.
 
