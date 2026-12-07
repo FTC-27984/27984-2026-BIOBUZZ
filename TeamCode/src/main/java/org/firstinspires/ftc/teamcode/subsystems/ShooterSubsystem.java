@@ -54,9 +54,9 @@ public class ShooterSubsystem implements Subsystem {
         // FLOAT so the wheel coasts down when turned off. BRAKE would shock the
         // gearbox and wheels by stopping a spinning flywheel too quickly.
         flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        if (TuningConfig.SHOOTER_REVERSED) {
-            flywheel.reverse();
-        }
+        // Set outright: reverse() flips the current direction, which would toggle the
+        // flywheel on every INIT because this singleton keeps its motor between OpModes.
+        flywheel.setDirection(TuningConfig.SHOOTER_REVERSED ? -1 : 1);
         targetVelocity = 0.0;
         shotCount = 0;
         shotArmed = false;

@@ -53,8 +53,13 @@ public class DrivetrainSubsystem implements Subsystem {
     public void initialize() {
         // Right side reversed so positive power drives all wheels forward.
         // Confirm against physical mounting once wired.
-        frontRightMotor.reverse();
-        backRightMotor.reverse();
+        // Set directions outright: MotorEx.reverse() flips the current direction, and this
+        // singleton keeps its motors between OpModes, so calling reverse() on every INIT
+        // would flip the right side back to forward on every other run.
+        frontLeftMotor.setDirection(1);
+        backLeftMotor.setDirection(1);
+        frontRightMotor.setDirection(-1);
+        backRightMotor.setDirection(-1);
 
         frontLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
