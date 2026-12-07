@@ -97,15 +97,25 @@ public class TuningConfig {
     // How far the camera sits to the right of the shooter's center, in inches (negative
     // if it's to the left). Leave at 0 if the camera is centered over the shooter.
     public static double VISION_CAMERA_OFFSET_RIGHT_IN = 0.0;
+    // How far the camera is tilted up from level, in degrees. The hive tags are on the
+    // bottom of each CELL, 30 to 50 in. above the tiles and facing down, so the camera has
+    // to look up at them. Measure the real mount angle and set it here; the aim math
+    // uses it. About 35 is right for a camera ~12 in. up shooting from the start tile.
+    public static double VISION_CAMERA_PITCH_DEG = 35.0;
     // How long to hold still and average camera frames before correcting the aim.
     public static double VISION_SETTLE_S = 0.25;
     // Give up on the camera and shoot at the IMU heading if the hive isn't seen by then.
     public static double VISION_TIMEOUT_S = 0.5;
-    // A short exposure stops motion blur, and gain brightens the picture back up. Watch
-    // the DS Camera Stream while tuning. Exposure 0 or less = camera's automatic mode.
-    // C270 gain runs 0 to 255; out-of-range values are clamped.
+    // A short exposure stops motion blur, and gain brightens the picture back up. The
+    // tags face down, so they're in the hive's shadow with bright arena lights behind
+    // them; automatic exposure would darken them, which is why this is manual. Raise
+    // exposure/gain if the tags look gray instead of black and white on the DS Camera
+    // Stream. Exposure 0 or less = camera's automatic mode. C270 gain runs 0 to 255;
+    // out-of-range values are clamped.
     public static double VISION_EXPOSURE_MS = 6.0;
     public static int VISION_GAIN = 200;
     // Detect on a downscaled image. Higher is faster but sees tags at a shorter range.
-    public static double VISION_DECIMATION = 2.0;
+    // From the start tile the 3.25 in. tags are ~60 in. away and seen at a steep angle,
+    // only ~20-40 px across at 640x480, so keep this at 1 (full resolution).
+    public static double VISION_DECIMATION = 1.0;
 }

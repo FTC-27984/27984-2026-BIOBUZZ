@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.auto;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
-/** Shoot and park from the red start, aiming at the RED SCORING face of the hive. */
+/** Shoot and park from the red start, aiming at whichever red CELL is facing up. */
 @Autonomous(name = "Shoot + Park Red", preselectTeleOp = "Main TeleOp")
 public class ShootParkRedAuto extends ShootParkAuto {
 
