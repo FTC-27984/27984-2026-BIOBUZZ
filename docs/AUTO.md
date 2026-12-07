@@ -60,8 +60,8 @@ Then do **10 runs in a row**, set up exactly like a match:
 A backup that only scores LEAVE (3 points). Use it if Shoot + Park can't run.
 
 1. Waits `AUTO_START_DELAY_S` (normally 0)
-2. Drives straight forward `AUTO_LEAVE_FORWARD_IN` inches, holding its starting heading
+2. Drives forward `AUTO_LEAVE_FORWARD_IN` inches on the wheel encoders. It doesn't use the IMU to correct its heading, so it goes wherever it's pointed at the start
 
 **Setup:** pick **Drive Forward**, then put the robot squared against the alliance wall, facing the field, with a clear path ahead. It works from either alliance.
 
-**Testing:** tune auto driving first ([TUNING.md](TUNING.md) section 6). Then check that it ends **not touching the wall**, drives straight, and stays out of your partner's path. Change `AUTO_LEAVE_FORWARD_IN` if it doesn't.
+**Testing:** tune auto driving first ([TUNING.md](TUNING.md) section 6). Then check that it ends **not touching the wall**, doesn't drift badly to one side, and stays out of your partner's path. Change `AUTO_LEAVE_FORWARD_IN` if it doesn't.

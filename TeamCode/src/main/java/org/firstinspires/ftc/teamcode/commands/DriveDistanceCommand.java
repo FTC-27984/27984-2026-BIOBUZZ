@@ -17,6 +17,7 @@ public class DriveDistanceCommand extends Command {
     private final double forwardIn;
     private final double strafeIn;
     private final double headingDeg;
+    private final boolean holdHeading;
 
     /**
      * @param forwardIn  inches forward (negative = backward)
@@ -24,9 +25,25 @@ public class DriveDistanceCommand extends Command {
      * @param headingDeg IMU heading to hold while driving
      */
     public DriveDistanceCommand(double forwardIn, double strafeIn, double headingDeg) {
+        this(forwardIn, strafeIn, headingDeg, true);
+    }
+
+    /**
+     * Drives on the encoders only, without the IMU: no heading correction, so the robot
+     * goes wherever its wheels point.
+     *
+     * @param forwardIn inches forward (negative = backward)
+     * @param strafeIn  inches right (negative = left)
+     */
+    public DriveDistanceCommand(double forwardIn, double strafeIn) {
+        this(forwardIn, strafeIn, 0.0, false);
+    }
+
+    private DriveDistanceCommand(double forwardIn, double strafeIn, double headingDeg, boolean holdHeading) {
         this.forwardIn = forwardIn;
         this.strafeIn = strafeIn;
         this.headingDeg = headingDeg;
+        this.holdHeading = holdHeading;
         requires(DrivetrainSubsystem.INSTANCE);
         named("Drive " + forwardIn + " in fwd, " + strafeIn + " in right");
     }
@@ -49,7 +66,9 @@ public class DriveDistanceCommand extends Command {
         double forward = axisPower(forwardIn - dt.getForwardInches());
         double strafe = axisPower(strafeIn - dt.getStrafeInches());
         // Positive turn input is clockwise; heading error is counterclockwise-positive.
-        double turn = -TuningConfig.AUTO_HEADING_KP * TurnToHeadingCommand.headingError(headingDeg);
+        double turn = holdHeading
+                ? -TuningConfig.AUTO_HEADING_KP * TurnToHeadingCommand.headingError(headingDeg)
+                : 0.0;
         dt.setDrivePowers(forward, strafe, turn);
     }
 
