@@ -30,12 +30,12 @@ public class IntakeTeleOp extends NextFTCOpMode {
 
     @Override
     public void onStartButtonPressed() {
-        // D-pad up: on/off
-        Gamepads.gamepad1().dpadUp()
+        // Gamepad 2, same as Main TeleOp. D-pad up: on/off
+        Gamepads.gamepad2().dpadUp()
                 .whenBecomesTrue(IntakeSubsystem.INSTANCE.toggle());
 
         // D-pad down: change direction (stays "on" if it was on)
-        Gamepads.gamepad1().dpadDown()
+        Gamepads.gamepad2().dpadDown()
                 .whenBecomesTrue(IntakeSubsystem.INSTANCE.reverse());
     }
 

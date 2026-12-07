@@ -34,8 +34,8 @@ public class IntakeSubsystem implements Subsystem {
 
     @Override
     public void periodic() {
-        ActiveOpMode.telemetry().addData("Dpad Up Pressed", ActiveOpMode.gamepad1().dpad_up);
-        ActiveOpMode.telemetry().addData("Dpad Down Pressed", ActiveOpMode.gamepad1().dpad_down);
+        ActiveOpMode.telemetry().addData("Gamepad 2 Dpad Up Pressed", ActiveOpMode.gamepad2().dpad_up);
+        ActiveOpMode.telemetry().addData("Gamepad 2 Dpad Down Pressed", ActiveOpMode.gamepad2().dpad_down);
         ActiveOpMode.telemetry().addData("Intake Running", running);
         ActiveOpMode.telemetry().addData("Intake Reversed", reversed);
         ActiveOpMode.telemetry().addData("Intake Power", intakeMotor.getPower());

@@ -49,10 +49,12 @@ public class MainTeleOp extends NextFTCOpMode {
 
     @Override
     public void onUpdate() {
-        if (gamepad1.dpadUpWasPressed()) {
+        // Gamepad 1 only drives (see MecanumDriveCommand). Everything else is on gamepad 2.
+        // Gamepad 2 d-pad: up toggles the intake, down reverses it.
+        if (gamepad2.dpadUpWasPressed()) {
             CommandManager.INSTANCE.scheduleCommand(IntakeSubsystem.INSTANCE.toggle());
         }
-        if (gamepad1.dpadDownWasPressed()) {
+        if (gamepad2.dpadDownWasPressed()) {
             CommandManager.INSTANCE.scheduleCommand(IntakeSubsystem.INSTANCE.reverse());
         }
 
