@@ -12,8 +12,8 @@ import dev.nextftc.ftc.components.BulkReadComponent;
 
 /**
  * Drivetrain-only teleop for testing and tuning the mecanum drive and IMU heading,
- * without the shooter. Controls are the same as MainTeleOp:
- * gamepad1 sticks drive field-centric, left bumper holds robot-centric, A zeroes heading.
+ * without the shooter. Controls are the same as MainTeleOp: gamepad1 sticks drive
+ * robot-centric (left stick drives and strafes, right stick X turns).
  */
 @TeleOp(name = "Drivetrain TeleOp")
 public class DrivetrainTeleOp extends NextFTCOpMode {

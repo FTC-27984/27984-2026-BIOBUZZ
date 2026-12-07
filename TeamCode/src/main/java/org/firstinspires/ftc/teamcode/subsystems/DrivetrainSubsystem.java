@@ -30,9 +30,8 @@ public class DrivetrainSubsystem implements Subsystem {
     private final MotorEx backLeftMotor = new MotorEx("backLeft");
     private final MotorEx backRightMotor = new MotorEx("backRight");
 
-    // Wrapped so commanded power is scaled to compensate for battery voltage sag -
-    // without odometry to correct against, a consistent power-to-speed relationship
-    // is what keeps IMU-only autos (time/power-based distance) from drifting further.
+    // Wrapped so commanded power is scaled to compensate for battery voltage sag, which
+    // keeps driving feel and auto speeds consistent as the battery drains.
     private Controllable frontLeft;
     private Controllable frontRight;
     private Controllable backLeft;
@@ -70,6 +69,10 @@ public class DrivetrainSubsystem implements Subsystem {
         frontRight = new VoltageCompensatingMotor(frontRightMotor);
         backLeft = new VoltageCompensatingMotor(backLeftMotor);
         backRight = new VoltageCompensatingMotor(backRightMotor);
+        // MotorEx skips a write that's within 0.01 of the last power it sent, and this
+        // singleton keeps those values between OpModes. Writing 0 resets them, so the
+        // first command of this OpMode always reaches the motors.
+        stop();
 
         imu = ActiveOpMode.hardwareMap().get(IMU.class, "imu");
         // MUST match how the Control/Expansion Hub is physically mounted on the robot -

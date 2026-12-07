@@ -30,6 +30,10 @@ public class IntakeSubsystem implements Subsystem {
         intake = new VoltageCompensatingMotor(intakeMotor);
         running = false;
         reversed = false;
+        // MotorEx skips a write that's within 0.01 of the last power it sent, and this
+        // singleton keeps that value between OpModes. If the last OpMode stopped with the
+        // intake running, turning it on again could be skipped. Writing 0 resets it.
+        intake.setPower(0.0);
     }
 
     @Override

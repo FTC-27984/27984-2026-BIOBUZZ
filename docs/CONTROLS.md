@@ -11,10 +11,8 @@
 |---|---|
 | Left stick | Drive and strafe |
 | Right stick (left/right) | Turn |
-| A | Reset "forward" to the way the robot faces right now |
-| Left bumper (hold) | Drive relative to the robot instead of the field |
 
-"Forward" on the stick always means **away from the driver**, no matter which way the robot is pointing. If driving starts feeling crooked, point the robot away from you and press **A**.
+Driving is **robot-centric**: pushing the stick forward drives the way the robot's front is facing, not away from the driver.
 
 ### Operator (gamepad 2)
 
@@ -27,10 +25,6 @@
 
 **To shoot:** hold the right trigger, then hold the left trigger too. The robot waits until the shooter is fast enough before feeding, so you can just hold both.
 
-## Before pressing START
-
-Point the robot **away from the driver**. That direction becomes "forward."
-
 ## Test OpModes
 
 | OpMode | What it's for | Buttons |
@@ -40,13 +34,13 @@ Point the robot **away from the driver**. That direction becomes "forward."
 
 ## Autonomous
 
-No buttons. Pick **Shoot + Park Red** or **Shoot + Park Blue** on the Driver Station. Nobody can touch the gamepads during auto. See [AUTO.md](AUTO.md).
+No buttons. Pick **Shoot + Park Red** or **Shoot + Park Blue** on the Driver Station, or **Drive Forward** as a backup if the shooter or camera is down. Nobody can touch the gamepads during auto. See [AUTO.md](AUTO.md).
 
 ## Free buttons
 
 Not used yet, so they're open for new features:
 
-- **Gamepad 1** (driving stuff only): B, X, Y, right bumper, both triggers, D-pad, stick buttons
+- **Gamepad 1** (driving stuff only): A, B, X, Y, both bumpers, both triggers, D-pad, stick buttons
 - **Gamepad 2**: A, B, X, Y, both bumpers, D-pad left/right, sticks
 
 If you change a button in the code, update this file too.

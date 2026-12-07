@@ -29,7 +29,7 @@ Save and activate it.
 
 ## 3. Hub direction
 
-The robot needs to know which way the Control Hub is mounted, or field-centric driving will be wrong.
+The robot needs to know which way the Control Hub is mounted, or the IMU heading (used by the Shoot + Park auto's turns) will be wrong.
 
 In [`TuningConfig.java`](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/TuningConfig.java), set:
 
@@ -71,4 +71,4 @@ The OpModes then show up on the Driver Station.
 | Gradle sync fails | Make sure you have internet for the first sync |
 | OpMode doesn't show up | Check the install finished in Android Studio and the Driver Station is connected to this robot |
 | "Unable to find hardware device" | A name in the robot configuration doesn't match the table above |
-| Robot drives the wrong way relative to the driver | Hub direction is wrong (step 3). Hold left bumper to drive robot-relative until it's fixed |
+| Auto turns the wrong way or the wrong amount | Hub direction is wrong (step 3) |

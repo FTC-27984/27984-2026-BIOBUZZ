@@ -43,6 +43,13 @@ public class DriveForwardAuto extends NextFTCOpMode {
     }
 
     @Override
+    public void onWaitForStart() {
+        // The SDK only sends its own telemetry by itself, not the joined one, so send it
+        // here to see the robot's state before START.
+        telemetry.update();
+    }
+
+    @Override
     public void onUpdate() {
         telemetry.update();
     }

@@ -5,6 +5,8 @@ import org.firstinspires.ftc.teamcode.subsystems.DrivetrainSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
+import java.util.Locale;
+
 import dev.nextftc.core.commands.Command;
 import dev.nextftc.ftc.ActiveOpMode;
 
@@ -70,7 +72,7 @@ public class AimAtHiveCommand extends Command {
             double bearing = bearingSum / frames;
             double heading = Math.toDegrees(DrivetrainSubsystem.INSTANCE.getHeadingRadians());
             double aimHeading = heading + bearing + TuningConfig.AIM_TRIM_DEG;
-            status = String.format("bearing %.1f deg from %d frames, turning to %.1f deg",
+            status = String.format(Locale.US, "bearing %.1f deg from %d frames, turning to %.1f deg",
                     bearing, frames, aimHeading);
             turn = new TurnToHeadingCommand(aimHeading);
             turn.start();
