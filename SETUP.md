@@ -27,9 +27,21 @@ Connect the Driver Station to the Control Hub's Wi-Fi network, then build a robo
 | `backRight` | Motor | Studica |
 | `catapultLeft` | Motor | goBILDA Yellow Jacket, catapult side 1 |
 | `catapultRight` | Motor | goBILDA Yellow Jacket, catapult side 2 |
+| `Webcam 1` | Webcam | Logitech C270, used to aim at the hive's AprilTags. Plug it straight into the Control Hub's USB 2.0 port, with no USB hub in between |
 | `imu` | Built-in IMU | Already present in the default Control Hub configuration — don't add it manually, just make sure it's still named `imu` |
 
 Save and activate the configuration on the Driver Station before deploying.
+
+### Camera
+
+The C270 is only used to fine-tune the aim at the hive before shooting (see `VisionSubsystem`). For that to work:
+
+- Mount it on the robot's centerline, right above or below the shooter, facing the same way it shoots. If it has to sit off-center, measure how far and set `VISION_CAMERA_OFFSET_RIGHT_IN`.
+- Tilt it up slightly so the tags under the hive sit near the middle of the picture from the start tile. Check with the DS Camera Stream (three-dot menu → **Camera Stream**), not by eye.
+- Use a rigid bracket, not zip ties. If the camera gets knocked a degree, every shot misses by a degree.
+- Strain-relieve the USB cable so it can't be pulled out.
+
+The code runs it at 640×480, which uses the SDK's built-in C270 lens calibration, so you don't have to calibrate it yourself.
 
 ## 4. IMU Orientation Setup
 
