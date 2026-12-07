@@ -75,16 +75,9 @@ http://192.168.43.1:8001
 
 This shows live telemetry (wheel powers, heading, catapult position) and lets you edit every `TuningConfig` value in real time — no redeploy needed. Use this to dial in `CATAPULT_FIRE_POWER`, `CATAPULT_FIRE_POSITION`, `CATAPULT_READY_POSITION`, `CATAPULT_TOLERANCE`, and `DRIVE_SPEED_MULTIPLIER` against the real robot, then copy the values you land on back into `TuningConfig.java` so they stick after a redeploy.
 
-## 7. Controls (MainTeleOp)
+## 7. Controls
 
-| Input | Action |
-|---|---|
-| Gamepad1 left stick | Drive forward/strafe (field-centric by default) |
-| Gamepad1 right stick X | Turn |
-| Gamepad1 left bumper (held) | Switch to robot-centric driving |
-| Gamepad1 A | Zero heading to current facing |
-| Gamepad2 A | Fire catapult |
-| Gamepad2 B | Return catapult to ready position |
+Gamepad bindings for every OpMode are in [docs/CONTROLS.md](docs/CONTROLS.md).
 
 ## 8. Known Gaps
 
