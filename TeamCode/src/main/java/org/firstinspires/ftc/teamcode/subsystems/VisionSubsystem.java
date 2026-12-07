@@ -24,15 +24,22 @@ import dev.nextftc.ftc.ActiveOpMode;
  * Logitech C270 webcam that reads the AprilTags under the hive, used only to fine-tune
  * the aim before shooting. Driving and parking stay on the drive encoders and IMU.
  *
- * Each face of the hive has a row of four tags. The FTC SDK treats each row as one
- * "cluster" and solves a single pose for the center of that face from whichever of
- * its tags are visible, so seeing only one or two of the four still aims at the middle:
- *   RED SCORING   = tags 30-33     RED AUDIENCE  = tags 34-37
- *   BLUE AUDIENCE = tags 38-41     BLUE SCORING  = tags 42-45
- * The robot aims at its own alliance's SCORING face.
+ * Each CELL has a row of four tags on its bottom face, facing down at the tiles
+ * (Competition Manual 9.9). The FTC SDK treats each row as one "cluster" and reports a
+ * single pose for the center of that CELL's opening, from whichever of its tags are
+ * visible, so seeing one or two of the four still aims at the middle of the opening.
+ * The SDK names say which side of the field the CELL is on, not whether it's scorable:
+ *   RED SCORING   = tags 30-33 (red CELL on the side opposite the audience)
+ *   RED AUDIENCE  = tags 34-37 (red CELL on the audience side)
+ *   BLUE AUDIENCE = tags 38-41     BLUE SCORING = tags 42-45
+ * Each HIVE tips, so which of our two CELLS faces up changes during the match (at the
+ * start it's RED AUDIENCE and BLUE SCORING). The target is whichever of our alliance's
+ * CELLS is upright in the image (|roll| < 90 deg), the scorable one; this is the
+ * method FIRST's AprilTag Clusters tech tip recommends.
  *
- * Mount the camera on the robot's centerline, facing the same way as the shooter. If it
- * has to sit off-center, set VISION_CAMERA_OFFSET_RIGHT_IN.
+ * The tags are 30 to 50 in. above the tiles and face down, so the camera has to be tilted
+ * up (VISION_CAMERA_PITCH_DEG). Mount it on the robot's centerline, facing the same way
+ * as the shooter. If it has to sit off-center, set VISION_CAMERA_OFFSET_RIGHT_IN.
  */
 public class VisionSubsystem implements Subsystem {
 
@@ -40,8 +47,6 @@ public class VisionSubsystem implements Subsystem {
 
     /** Name of the webcam in the Driver Station robot configuration. */
     private static final String WEBCAM_NAME = "Webcam 1";
-    private static final String RED_SCORING = "RED SCORING";
-    private static final String BLUE_SCORING = "BLUE SCORING";
 
     private VisionPortal portal;
     private AprilTagProcessor aprilTag;
@@ -53,7 +58,7 @@ public class VisionSubsystem implements Subsystem {
     private int appliedGain = Integer.MIN_VALUE;
     private double appliedDecimation = Double.NaN;
 
-    /** Latest sighting of our alliance's scoring face, or null if it hasn't been seen. */
+    /** Latest sighting of our alliance's scorable CELL, or null if it isn't in view. */
     private AprilTagClusterDetection target;
 
     private VisionSubsystem() {
@@ -86,17 +91,23 @@ public class VisionSubsystem implements Subsystem {
 
         target = null;
         List<AprilTagDetection> detections = aprilTag.getDetections();
-        String wanted = redAlliance ? RED_SCORING : BLUE_SCORING;
+        String alliancePrefix = redAlliance ? "RED" : "BLUE";
         for (AprilTagDetection detection : detections) {
             if (!(detection instanceof AprilTagClusterDetection)) continue;
             AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
             if (cluster.ftcPose == null) continue;
-            if (wanted.equals(cluster.metadata.name)) target = cluster;
 
-            // Every hive face in view, so you can check from the start tile which faces show.
+            boolean scorable = isScorable(cluster);
+            if (scorable && cluster.metadata.name.startsWith(alliancePrefix)
+                    && (target == null || cluster.percentClusterFound > target.percentClusterFound)) {
+                target = cluster;
+            }
+
+            // Every CELL in view, so you can check from the start tile what the camera sees.
             ActiveOpMode.telemetry().addData("Hive " + cluster.metadata.name,
-                    "%d%% of tags, bearing %.1f deg, range %.0f in",
-                    cluster.percentClusterFound, aimBearingDeg(cluster), cluster.ftcPose.range);
+                    "%s, %d%% of tags, bearing %.1f deg, roll %.0f deg",
+                    scorable ? "UP" : "down", cluster.percentClusterFound,
+                    aimBearingDeg(cluster), cluster.ftcPose.roll);
         }
 
         ActiveOpMode.telemetry().addData("Vision alliance", redAlliance ? "RED" : "BLUE");
@@ -104,13 +115,13 @@ public class VisionSubsystem implements Subsystem {
         ActiveOpMode.telemetry().addData("Vision target seen", target != null);
     }
 
-    /** Chooses which alliance's scoring face to aim at. */
+    /** Chooses which alliance's CELLS to aim at. */
     public void setRedAlliance(boolean red) {
         redAlliance = red;
     }
 
     /**
-     * The latest sighting of our scoring face, or null if it isn't in view right now. Its
+     * The latest sighting of our scorable CELL, or null if it isn't in view right now. Its
      * frameAcquisitionNanoTime tells callers whether it's a new frame.
      */
     public AprilTagClusterDetection getTarget() {
@@ -118,14 +129,29 @@ public class VisionSubsystem implements Subsystem {
     }
 
     /**
-     * How far the shooter has to turn to point at the center of this hive face, in degrees,
-     * counterclockwise (left) positive like the IMU heading. Corrects for a camera that
-     * isn't on the robot's centerline.
+     * True if the CELL is upright in the image, meaning it's the one facing up (scorable).
+     * The downward CELL's tags appear upside down (|roll| near 180).
+     */
+    public static boolean isScorable(AprilTagClusterDetection detection) {
+        return Math.abs(detection.ftcPose.roll) < 90.0;
+    }
+
+    /**
+     * How far the shooter has to turn to point at the center of this CELL's opening, in
+     * degrees, counterclockwise (left) positive like the IMU heading.
+     *
+     * The SDK's own ftcPose.bearing is measured in the camera's frame, which is wrong for a
+     * camera tilted up: for a target ~35 deg above level it reads about 20% too small (e.g.
+     * 9.3 deg instead of 11.3). So this works from x/y/z instead, rotating out the tilt and
+     * correcting for a camera that isn't on the robot's centerline.
      */
     public static double aimBearingDeg(AprilTagClusterDetection detection) {
-        // ftcPose: x is inches to the right of the camera, y is inches straight ahead.
+        // ftcPose, in the camera's frame: x is right, y is along the lens axis, z is up in
+        // the image. Undo the upward tilt to get the distance straight ahead along the floor.
+        double tilt = Math.toRadians(TuningConfig.VISION_CAMERA_PITCH_DEG);
+        double forward = detection.ftcPose.y * Math.cos(tilt) - detection.ftcPose.z * Math.sin(tilt);
         double rightOfShooter = detection.ftcPose.x + TuningConfig.VISION_CAMERA_OFFSET_RIGHT_IN;
-        return Math.toDegrees(Math.atan2(-rightOfShooter, detection.ftcPose.y));
+        return Math.toDegrees(Math.atan2(-rightOfShooter, forward));
     }
 
     /**

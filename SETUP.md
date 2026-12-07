@@ -37,11 +37,15 @@ Save and activate the configuration on the Driver Station before deploying.
 The C270 is only used to fine-tune the aim at the hive before shooting (see `VisionSubsystem`). For that to work:
 
 - Mount it on the robot's centerline, right above or below the shooter, facing the same way it shoots. If it has to sit off-center, measure how far and set `VISION_CAMERA_OFFSET_RIGHT_IN`.
-- Tilt it up slightly so the tags under the hive sit near the middle of the picture from the start tile. Check with the DS Camera Stream (three-dot menu → **Camera Stream**), not by eye.
+- Tilt it **up about 35°** from level, not straight up. The tags are on the bottom of each CELL, facing down, about 30 to 50 in. above the tiles (Competition Manual Figures 9-10 and 9-16). From the start tile they're up and to the side, roughly 35-45° above level. A camera pointing straight up only sees about 16° either side of vertical, so it would only see the tags from almost directly underneath, where you can't shoot from. Adjust the angle until the hive tags sit near the middle of the DS Camera Stream picture (three-dot menu → **Camera Stream**) from where you shoot, then measure the angle and put it in `VISION_CAMERA_PITCH_DEG`; the aim math depends on it.
 - Use a rigid bracket, not zip ties. If the camera gets knocked a degree, every shot misses by a degree.
 - Strain-relieve the USB cable so it can't be pulled out.
 
 The code runs it at 640×480, which uses the SDK's built-in C270 lens calibration, so you don't have to calibrate it yourself.
+
+**How it picks a target.** Each hive CELL has four AprilTags on its bottom face (IDs 30–45, 3.25 in., family 36h11; Competition Manual §9.9). The SDK reports each CELL's four tags as one "cluster" whose position is the center of that CELL's opening, so the robot aims at the middle of the opening even if it only sees one or two of the tags. The SDK names the clusters by side of the field: RED SCORING (30–33) and BLUE SCORING (42–45) are on the side opposite the audience, RED AUDIENCE (34–37) and BLUE AUDIENCE (38–41) on the audience side. "SCORING" doesn't mean scorable. The hives tip during the match, so the code aims at whichever of your alliance's two CELLS is facing up; its tags appear upright in the picture, while the downward CELL's appear upside down. At the start of every match the up CELLS are RED AUDIENCE and BLUE SCORING (Event Field Setup Guide §11.1).
+
+The code needs to know your alliance, so pick **Shoot + Park Red** or **Shoot + Park Blue** on the Driver Station. Drive team members can't touch the gamepads during auto (G401).
 
 ## 4. IMU Orientation Setup
 

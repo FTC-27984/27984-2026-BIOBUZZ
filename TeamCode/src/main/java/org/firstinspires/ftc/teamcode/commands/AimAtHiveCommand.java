@@ -12,7 +12,7 @@ import dev.nextftc.ftc.ActiveOpMode;
  * Fine-tunes the aim at the hive with the camera, after a rough IMU turn has already put
  * the hive in view.
  *
- * 1. Look: hold still and average the bearing to our scoring face over a few camera frames
+ * 1. Look: hold still and average the bearing to our upward CELL over a few camera frames
  *    (VISION_SETTLE_S).
  * 2. Correct: turn with the IMU to (heading now + bearing + AIM_TRIM_DEG). The camera is
  *    read once and the IMU does the turn, because camera frames arrive late and steering
