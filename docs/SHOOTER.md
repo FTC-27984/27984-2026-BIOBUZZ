@@ -1,0 +1,137 @@
+# Shooter tuning
+
+The auto plan is simple: put the robot against the wall facing the hive (tile **C1** for red, **D6** for blue), shoot the 4 preloaded pollen, then leave and park. Because the robot **always shoots from the same spot**, we don't need a shot that works from everywhere. We need **one speed tuned for that spot**. Do all of this tuning from there.
+
+Every number below is in [`TuningConfig.java`](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/TuningConfig.java) and can be changed live from Panels (see [TUNING.md](TUNING.md) for how). Shooter numbers take effect right away, no restart needed.
+
+> **Panels does not save.** When a number works, type it into `TuningConfig.java` and commit it, or it's gone the next time the robot restarts.
+
+## What you need
+
+- The robot set up exactly like the auto start: centered on tile **C1** with its back squared against the audience wall, facing the hive (see [AUTO.md](AUTO.md)). Tune from red; blue's D6 start is the same shot rotated 180°
+- The hive (or a target at the right height and distance)
+- At least 4 pollen, ideally 8+ so you can reload fast
+- A charged battery (12.5–13 V). The shooter motor isn't voltage-compensated, so a low battery makes it slower to spin up. Tune on a good battery, then check on a tired one
+- A laptop on the robot's WiFi with Panels open, and a **Graph** of `Shooter velocity (tps)` and `Shooter target (tps)`
+
+Run **Main TeleOp**. Gamepad 2: **hold right trigger** to spin up, **hold left trigger** to feed. The indexer only feeds once the wheel is at speed, so you can hold both.
+
+## 1. Direction
+
+Spin up the shooter with no pollen loaded.
+
+| What you see | Fix |
+|---|---|
+| Wheel spins the way that sends pollen up the hood | Good |
+| Wheel spins backwards | Flip `SHOOTER_REVERSED`, then stop and re-run the OpMode |
+
+## 2. Indexer
+
+The indexer servo holds pollen back, then lets them through when feeding.
+
+| Servo mode | Set |
+|---|---|
+| Normal (angle) | `INDEXER_HOLD_POSITION` = blocking angle, `INDEXER_FEED_POSITION` = open angle (0.0 to 1.0) |
+| Continuous (spinning) | Hold = `0.5`, feed = `1.0` (or `0.0` if it spins the wrong way) |
+
+Check: with the wheel at speed, holding left trigger lets pollen through, and letting go stops them.
+
+## 3. Hold the speed (kV, then kP)
+
+The controller is feedforward (`SHOOTER_KV` × target) plus a correction (`SHOOTER_KP` × error). Get the feedforward close first so the correction only has to clean up.
+
+1. Set `SHOOTER_KP` to **0**.
+2. Hold right trigger. Raise or lower `SHOOTER_KV` until the velocity line sits **just under** the target line. Start around `0.00036`. At a 2000 target that's about 72% power. Tune it at the speed you'll actually shoot: kV tuned at one speed can be well off at another. If step 5 moves the target by more than ~200, come back and re-check kV.
+3. Tune `SHOOTER_KP` with a **two-speed test**, which stands in for the dip a shot causes:
+   1. Hold right trigger the whole time.
+   2. In Panels, drop `SHOOTER_TARGET_VELOCITY` by about 500 (e.g. 2000 → 1500), let it settle, then put it back. It takes effect right away.
+   3. Watch the graph as the wheel climbs back up to the higher speed.
+   4. Raise `SHOOTER_KP` in **big steps** (double it each time, starting at `0.0005`) and repeat until the velocity line **overshoots** the target on the way up.
+   5. Back `SHOOTER_KP` off about 10% from where it started overshooting. That's your value.
+
+   **Judge only the climb back up, not the drop.** The shooter never pushes the wheel backwards to slow it down (power stays between 0 and 1, and the wheel coasts), so dropping to a lower speed is always slow whatever kP is. Recovering after a shot is a climb, and that's what matters.
+
+   A big kP is fine. Power is capped at 1.0, so after a shot it just runs full power until it's nearly back to speed, which is the fastest recovery the motor can do.
+
+| What you see | Fix |
+|---|---|
+| Velocity sits well under target | Raise `SHOOTER_KV` |
+| Velocity sits above target with `SHOOTER_KP` at 0 | Lower `SHOOTER_KV` |
+| Overshoots the target when climbing back up | Lower `SHOOTER_KP` about 10% |
+| Velocity wobbles up and down around target | Lower `SHOOTER_KP` |
+| Slows down slowly when you lower the target | Normal. The wheel coasts down; kP can't speed that up |
+| Slow to come back up after a shot | Raise `SHOOTER_KP` |
+| **Shooter power** is stuck at 1.0 and it still can't reach target | The target is more than the motor can do. Lower `SHOOTER_TARGET_VELOCITY` (stay under ~2500) or check for friction |
+| Undershoots only at low targets | Try `SHOOTER_KS` around `0.05` |
+
+Leave `SHOOTER_KI` and `SHOOTER_KD` at 0. The controller is rebuilt every loop so Panels edits apply right away, and that resets the I and D terms, so they won't work.
+
+## 4. "At speed" window
+
+`SHOOTER_VELOCITY_TOLERANCE` is how close to target counts as **Shooter at speed**. The indexer only feeds inside this window.
+
+| What you see | Fix |
+|---|---|
+| **Shooter at speed** flickers on and off while the wheel is steady | Raise it a little (e.g. 50 → 75) |
+| Shots vary a lot even though it says at speed | Lower it, so it only feeds when the speed is really right |
+
+## 5. Pick the speed for the wall shot
+
+This is the step that matters most. Robot on C1 against the wall, aimed at the hive.
+
+1. Shoot 4 pollen at the current `SHOOTER_TARGET_VELOCITY` (2000 to start).
+2. Watch where they land:
+   - **Short:** raise the target by 50–100
+   - **Long:** lower it by 50–100
+3. Repeat until most shots go in. Then do smaller steps (25) to find the middle of the range that scores.
+4. Shoot **3 sets of 4** at the final number to make sure it's consistent.
+
+Write down every attempt:
+
+| Target (tps) | In (of 4) | Short / long / in | Battery (V) | Notes |
+|---|---|---|---|---|
+| 2000 | | | | |
+| | | | | |
+
+Pick the speed in the **middle** of the range that scores, not the edge, so small changes in battery or pollen don't push shots out.
+
+If shots land **left or right** of the hive instead of short or long, that's aim, not speed. Change `AIM_TRIM_DEG` (positive moves the aim left). See the camera section of [TUNING.md](TUNING.md).
+
+## 6. Shot counting
+
+The auto counts shots by watching the wheel slow down each time a pollen goes through. It stops feeding once it has counted 4.
+
+1. Shoot a few pollen and watch how far the velocity dips on the graph.
+2. Set `SHOOTER_SHOT_DROP_TPS` to about **half that dip**. It must be bigger than `SHOOTER_VELOCITY_TOLERANCE`.
+3. Shoot 4 and check **Shots counted** goes up by exactly 4.
+
+| What you see | Fix |
+|---|---|
+| Counts too many | Raise `SHOOTER_SHOT_DROP_TPS` |
+| Counts too few | Lower `SHOOTER_SHOT_DROP_TPS` |
+
+## 7. Auto timing
+
+| Number | What it does | Change it if |
+|---|---|---|
+| `AUTO_SPIN_UP_TIMEOUT_S` | Max time to wait for the wheel to reach speed before the auto moves on to aiming | Spin-up regularly hits this limit. Feeding still waits for speed, but that eats into `AUTO_FEED_SECONDS` |
+| `AUTO_FEED_SECONDS` | Max time spent feeding, in case a shot isn't counted | Not all 4 pollen leave before it stops |
+
+## 8. Check it in the auto
+
+Run **Shoot + Park** from the wall, set up exactly like a match. All 4 pollen should leave and most should go in. Then do the 10-run test in [AUTO.md](AUTO.md).
+
+## Save your numbers
+
+Once it works, copy these from Panels into `TuningConfig.java` and commit:
+
+`SHOOTER_TARGET_VELOCITY`, `SHOOTER_KV`, `SHOOTER_KP`, `SHOOTER_KS`, `SHOOTER_VELOCITY_TOLERANCE`, `SHOOTER_SHOT_DROP_TPS`, `SHOOTER_REVERSED`, `INDEXER_HOLD_POSITION`, `INDEXER_FEED_POSITION`, `AIM_TRIM_DEG`
+
+## If something changes later
+
+| What happened | Redo |
+|---|---|
+| New flywheel wheels, gearing, or motor | Everything from step 3 |
+| Hood or compression changed | Step 5 |
+| Shots drift as the battery drains | Raise `SHOOTER_KP` a little (step 3), then re-check step 5 |
+| Indexer servo replaced | Step 2 |

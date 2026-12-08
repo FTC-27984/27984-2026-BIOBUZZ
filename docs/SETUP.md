@@ -47,7 +47,7 @@ The camera is only used to aim at the hive in auto.
 - Use a solid bracket, not zip ties. If it moves 1°, every shot misses by 1°.
 - Strap down the USB cable so it can't get yanked out.
 
-Then set the tilt and offset numbers (see [TUNING.md](TUNING.md), step 7).
+Then set the tilt and offset numbers (see [TUNING.md](TUNING.md), step 5).
 
 ## 5. Deploy
 

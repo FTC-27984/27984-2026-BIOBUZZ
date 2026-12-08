@@ -74,21 +74,28 @@ public class TuningConfig {
     // How long the heading must stay within tolerance before a turn counts as finished.
     public static double AUTO_TURN_SETTLE_S = 0.15;
 
-    // Shoot-and-park auto (start squared on the alliance wall at tile A4, facing the field).
-    // Heading is counterclockwise-positive and zeroed at the start. All placeholders:
-    // measure on the field. The field is point-symmetric, so the same numbers should
-    // work from the matching blue start (F3).
+    // Shoot-and-park auto. Start centered on tile C1 (red, back to the audience wall) or D6
+    // (blue, back to the rear wall), facing the hive. Heading is counterclockwise-positive
+    // and zeroed at the start. Distances are robot-relative and worked out for an 18 in.
+    // robot from the manual's field drawings: placeholders, measure on the field. The
+    // field is point-symmetric, so the same numbers work for both alliances.
     // Wait this long after START before moving, e.g. to stay out of a partner's way.
     public static double AUTO_START_DELAY_S = 0.0;
-    public static double AUTO_AIM_HEADING_DEG = 13.0;
+    // Rough turn toward the hive before the camera takes over. From C1/D6 our CELLS are
+    // about straight ahead, so this starts at 0.
+    public static double AUTO_AIM_HEADING_DEG = 0.0;
     public static double AUTO_SPIN_UP_TIMEOUT_S = 3.0;
     // Feeding stops once AUTO_SHOT_COUNT shots are counted, or after AUTO_FEED_SECONDS
     // at most (in case a shot isn't detected or the wheel never reaches speed).
     public static int AUTO_SHOT_COUNT = 4;
     public static double AUTO_FEED_SECONDS = 3.0;
+    // Park route: off the wall (LEAVE), strafe left out of the hive's columns, drive up
+    // to the LOADING ZONE's row (red A5 / blue F2), then strafe left into it (PARK).
+    // Strafes are positive = right, so left is negative.
     public static double AUTO_OFF_WALL_IN = 4.0;
-    // Positive = strafe right. Flip the sign if the robot strafes away from the loading zone.
-    public static double AUTO_STRAFE_TO_ZONE_IN = 19.0;
+    public static double AUTO_STRAFE_CLEAR_HIVE_IN = -26.0;
+    public static double AUTO_FORWARD_TO_ZONE_IN = 95.0;
+    public static double AUTO_STRAFE_INTO_ZONE_IN = -20.0;
 
     // Drive-forward auto (LEAVE only). Placeholder: measure on the field.
     public static double AUTO_LEAVE_FORWARD_IN = 24.0;
@@ -103,7 +110,7 @@ public class TuningConfig {
     // How far the camera is tilted up from level, in degrees. The hive tags are on the
     // bottom of each CELL, 30 to 50 in. above the tiles and facing down, so the camera has
     // to look up at them. Measure the real mount angle and set it here; the aim math
-    // uses it. About 35 is right for a camera ~12 in. up shooting from the start tile.
+    // uses it. About 35 is a starting guess for a camera ~12 in. up shooting from C1/D6.
     public static double VISION_CAMERA_PITCH_DEG = 35.0;
     // How long to hold still and average camera frames before correcting the aim.
     public static double VISION_SETTLE_S = 0.25;
@@ -118,7 +125,7 @@ public class TuningConfig {
     public static double VISION_EXPOSURE_MS = 6.0;
     public static int VISION_GAIN = 200;
     // Detect on a downscaled image. Higher is faster but sees tags at a shorter range.
-    // From the start tile the 3.25 in. tags are ~60 in. away and seen at a steep angle,
+    // From the start tile the 3.25 in. tags are roughly 40-60 in. away at a steep angle,
     // only ~20-40 px across at 640x480, so keep this at 1 (full resolution).
     public static double VISION_DECIMATION = 1.0;
 }

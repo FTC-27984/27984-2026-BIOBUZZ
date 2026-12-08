@@ -26,9 +26,15 @@ import dev.nextftc.ftc.components.BulkReadComponent;
  * Shoot the 4 preloaded pollen, then park in the loading zone (LEAVE 3 + PARK 5, plus
  * 20 if the hive tips).
  *
- * Setup: robot squared against the alliance wall on tile A4 (red) / F3 (blue), right
- * next to the loading zone, facing into the field. The IMU heading is zeroed at start,
- * so squaring the robot on the wall is what makes the aim turn repeatable.
+ * Setup (G304 in the Competition Manual): robot centered on tile C1 (red) with its back
+ * against the audience wall, or D6 (blue) against the rear wall, facing the hive. It must
+ * stay fully inside its column; the C/D seam is the edge of each alliance's side. The IMU
+ * heading is zeroed at start, so squaring the robot on the wall makes the aim repeatable.
+ *
+ * Park route: our loading zone (red A5 / blue F2) is on the far side of the hive, so the
+ * robot steps off the wall (LEAVE), strafes left out of the hive's columns, drives up to
+ * the zone's row, then strafes left into it (PARK). The field is point-symmetric, so the
+ * route is the same robot-relative moves for both alliances.
  *
  * Aiming: a rough IMU turn puts the hive in view, then the camera reads the AprilTags
  * under our alliance's upward-facing CELL and the robot turns to point at its opening. If the
@@ -101,10 +107,14 @@ public abstract class ShootParkAuto extends NextFTCOpMode {
                         .endAfter(TuningConfig.AUTO_FEED_SECONDS),
                 IndexerSubsystem.INSTANCE.stopFeeding(),
                 ShooterSubsystem.INSTANCE.stop(),
-                // Square back up, step off the wall (LEAVE), then strafe into the zone (PARK).
+                // Square back up and step off the wall (LEAVE).
                 new TurnToHeadingCommand(0.0).endAfter(2.0),
                 new DriveDistanceCommand(TuningConfig.AUTO_OFF_WALL_IN, 0.0, 0.0).endAfter(2.0),
-                new DriveDistanceCommand(0.0, TuningConfig.AUTO_STRAFE_TO_ZONE_IN, 0.0).endAfter(4.0)
+                // Go around the hive to the loading zone (PARK). Worst case the whole auto
+                // takes about 25 s, so keep AUTO_START_DELAY_S under ~5 s.
+                new DriveDistanceCommand(0.0, TuningConfig.AUTO_STRAFE_CLEAR_HIVE_IN, 0.0).endAfter(3.0),
+                new DriveDistanceCommand(TuningConfig.AUTO_FORWARD_TO_ZONE_IN, 0.0, 0.0).endAfter(6.0),
+                new DriveDistanceCommand(0.0, TuningConfig.AUTO_STRAFE_INTO_ZONE_IN, 0.0).endAfter(3.0)
         ));
     }
 }

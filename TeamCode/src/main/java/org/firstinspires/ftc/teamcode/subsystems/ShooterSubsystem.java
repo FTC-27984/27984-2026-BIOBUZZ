@@ -65,6 +65,12 @@ public class ShooterSubsystem implements Subsystem {
 
     @Override
     public void periodic() {
+        // Follow the tuned target live while running, so changing SHOOTER_TARGET_VELOCITY in
+        // Panels takes effect without letting go of the trigger (which would stop the wheel).
+        if (isRunning()) {
+            targetVelocity = TuningConfig.SHOOTER_TARGET_VELOCITY;
+        }
+
         double velocity = flywheel.getVelocity();
 
         if (targetVelocity == 0.0) {

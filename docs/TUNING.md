@@ -31,46 +31,11 @@ Turn the robot **counterclockwise** by hand and watch **Heading (deg)**.
 | Heading goes up | Good |
 | Heading goes down or jumps around | Change `HUB_LOGO_FACING_DIRECTION` / `HUB_USB_FACING_DIRECTION` in code to match how the hub is mounted, then redeploy |
 
-### 2. Shooter speed
+### 2. Shooter, shot counting, and indexer
 
-Open a Panels graph of **Shooter velocity (tps)** and **Shooter target (tps)**. Hold the right trigger on gamepad 2.
+Follow [SHOOTER.md](SHOOTER.md). It tunes everything from the spot the auto shoots from.
 
-1. Set `SHOOTER_KP` to 0.
-2. Raise `SHOOTER_KV` until the velocity line sits close to the target line.
-3. Add `SHOOTER_KP` back a little at a time until the wheel gets back to speed quickly after each shot, without wobbling.
-
-| What you see | Fix |
-|---|---|
-| Wheel spins backwards | Flip `SHOOTER_REVERSED`, then restart the OpMode |
-| Never reaches target | Raise `SHOOTER_KV`. Keep the target under ~2500 |
-| Wobbles up and down around target | Lower `SHOOTER_KP` |
-| Slow to recover after a shot | Raise `SHOOTER_KP` |
-| **Shooter at speed** flickers on and off | Raise `SHOOTER_VELOCITY_TOLERANCE` a bit |
-| Shots go too short / too far | Change `SHOOTER_TARGET_VELOCITY` |
-
-### 3. Shot counting
-
-The auto counts shots by watching the wheel slow down each time a pollen goes through.
-
-1. Shoot a few pollen and watch how far the velocity dips on the graph.
-2. Set `SHOOTER_SHOT_DROP_TPS` to about **half that dip**. It must be bigger than `SHOOTER_VELOCITY_TOLERANCE`.
-3. Shoot 4 and check **Shots counted** goes up by exactly 4.
-
-| What you see | Fix |
-|---|---|
-| Counts too many | Raise `SHOOTER_SHOT_DROP_TPS` |
-| Counts too few | Lower `SHOOTER_SHOT_DROP_TPS` |
-
-### 4. Indexer
-
-The indexer servo only feeds while the shooter is at speed.
-
-| Servo mode | Set |
-|---|---|
-| Normal (angle) | `INDEXER_HOLD_POSITION` = blocking angle, `INDEXER_FEED_POSITION` = open angle (0.0 to 1.0) |
-| Continuous (spinning) | Hold = `0.5`, feed = `1.0` (or `0.0` if it spins the wrong way) |
-
-### 5. Drive distance
+### 3. Drive distance
 
 The robot measures distance with the wheel encoders. Robot on the floor, not driving:
 
@@ -83,7 +48,7 @@ The robot measures distance with the wheel encoders. Robot on the floor, not dri
 | Forward ticks stays near 0 | Set `FLIP_RIGHT_ENCODERS` = true |
 | Forward ticks is negative | Motor directions are wrong. Fix those first |
 
-### 6. Auto turning and driving
+### 4. Auto turning and driving
 
 Run an auto with shooting turned off: temporarily set `AUTO_FEED_SECONDS` = 0 and `AUTO_SPIN_UP_TIMEOUT_S` = 0.1. Put them back to 3 and 3 when done.
 
@@ -96,7 +61,7 @@ Run an auto with shooting turned off: temporarily set `AUTO_FEED_SECONDS` = 0 an
 | Distances are inconsistent (wheels slipping) | Lower `AUTO_DRIVE_MAX_POWER` |
 | Drive stops short | Raise `AUTO_DRIVE_MIN_POWER` |
 
-### 7. Camera
+### 5. Camera
 
 The camera looks up at the AprilTags under the hive to fine-tune the aim. Watch it on the Driver Station: three-dot menu → **Camera Stream**.
 
@@ -112,15 +77,17 @@ The camera looks up at the AprilTags under the hive to fine-tune the aim. Watch 
 | Shots land left or right of center | Change `AIM_TRIM_DEG`. Positive moves the aim left |
 | Camera got bumped | Re-measure the tilt, then re-check `AIM_TRIM_DEG` |
 
-### 8. Auto shot and park
+### 6. Auto shot and park
 
 See [AUTO.md](AUTO.md) for the full test. The numbers:
 
 | Number | What it does | Change it if |
 |---|---|---|
-| `AUTO_AIM_HEADING_DEG` | Rough turn toward the hive before the camera takes over | The hive isn't in the camera's view after the turn. Flip the sign if it turns the wrong way |
+| `AUTO_AIM_HEADING_DEG` | Rough turn toward the hive before the camera takes over (0 from C1/D6) | The hive isn't in the camera's view. Positive turns left |
 | `AUTO_OFF_WALL_IN` | How far it drives off the wall | It's still touching the wall at the end |
-| `AUTO_STRAFE_TO_ZONE_IN` | How far it strafes into the loading zone | It doesn't end in the zone. Flip the sign if it goes the wrong way |
+| `AUTO_STRAFE_CLEAR_HIVE_IN` | Strafe left out of the hive's columns (negative = left) | It clips the hive when driving up. Make it more negative |
+| `AUTO_FORWARD_TO_ZONE_IN` | Drive up to the loading zone's row | It ends above or below the zone |
+| `AUTO_STRAFE_INTO_ZONE_IN` | Strafe left into the loading zone (negative = left) | It doesn't reach the zone, or it hits the wall |
 | `AUTO_FEED_SECONDS` | Max time spent feeding | Not all 4 pollen leave the robot |
 | `AUTO_START_DELAY_S` | Wait before moving | Your partner robot is in the way |
 | `AUTO_LEAVE_FORWARD_IN` | How far the Drive Forward backup auto drives | It's still touching the wall, or it runs into something |
