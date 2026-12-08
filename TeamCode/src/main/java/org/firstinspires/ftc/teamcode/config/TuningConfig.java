@@ -22,7 +22,7 @@ public class TuningConfig {
     public static RevHubOrientationOnRobot.LogoFacingDirection HUB_LOGO_FACING_DIRECTION =
             RevHubOrientationOnRobot.LogoFacingDirection.UP;
     public static RevHubOrientationOnRobot.UsbFacingDirection HUB_USB_FACING_DIRECTION =
-            RevHubOrientationOnRobot.UsbFacingDirection.BACKWARD;
+            RevHubOrientationOnRobot.UsbFacingDirection.LEFT;
 
     // Shooter - single-motor flywheel. Velocities are encoder ticks per second.
     // Motor: REV HD Hex on an UltraPlanetary gearbox at 1:1 (no cartridges), which has a

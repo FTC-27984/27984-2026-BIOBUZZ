@@ -73,8 +73,10 @@ public class DrivetrainSubsystem implements Subsystem {
         // singleton keeps those values between OpModes. Writing 0 resets them, so the
         // first command of this OpMode always reaches the motors.
         stop();
+        // The encoder zero point is also kept between OpModes. Start every OpMode at 0.
+        resetDriveEncoders();
 
-        imu = ActiveOpMode.hardwareMap().get(IMU.class, "imu");
+        imu =ActiveOpMode.hardwareMap().get(IMU.class, "imu");
         // MUST match how the Control/Expansion Hub is physically mounted on the robot -
         // these are placeholders (see TuningConfig) and will give wrong heading if unset.
         RevHubOrientationOnRobot orientation = new RevHubOrientationOnRobot(

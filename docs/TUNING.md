@@ -37,11 +37,13 @@ Follow [SHOOTER.md](SHOOTER.md). It tunes everything from the spot the auto shoo
 
 ### 3. Drive distance
 
-The robot measures distance with the wheel encoders. Robot on the floor, not driving:
+The robot measures distance with the wheel encoders. Use **Drivetrain TeleOp** and press **INIT only, not START**, so the robot can't drive. The readings show on the Driver Station during INIT. Robot on the floor:
 
-1. Push it **exactly 48 in forward** by hand. Set `DRIVE_TICKS_PER_INCH` = **Forward ticks** ÷ 48.
-2. Push it **exactly 48 in right**. Set `STRAFE_TICKS_PER_INCH` = **Strafe ticks** ÷ 48.
-3. Check: push it 24 in forward. **Forward (in)** should say about 24.
+1. Press **A** on gamepad 1 to zero the readings. Push the robot **exactly 48 in forward** by hand. Set `DRIVE_TICKS_PER_INCH` = **Forward ticks** ÷ 48.
+2. Press **A** again. Push it **exactly 48 in right**. Set `STRAFE_TICKS_PER_INCH` = **Strafe ticks** ÷ 48.
+3. Check: press **A**, push it 24 in forward. **Forward (in)** should say about 24.
+
+Push it straight. Use tile seams or a tape line as a guide. Do each one twice and average.
 
 | What you see | Fix |
 |---|---|
