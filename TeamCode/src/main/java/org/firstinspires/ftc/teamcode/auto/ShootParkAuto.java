@@ -1,14 +1,12 @@
 package org.firstinspires.ftc.teamcode.auto;
 
-import com.bylazar.telemetry.JoinedTelemetry;
-import com.bylazar.telemetry.PanelsTelemetry;
 
 import org.firstinspires.ftc.teamcode.commands.AimAtHiveCommand;
 import org.firstinspires.ftc.teamcode.commands.DriveDistanceCommand;
 import org.firstinspires.ftc.teamcode.commands.TurnToHeadingCommand;
 import org.firstinspires.ftc.teamcode.config.TuningConfig;
 import org.firstinspires.ftc.teamcode.subsystems.DrivetrainSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.IndexerSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
 
@@ -58,7 +56,7 @@ public abstract class ShootParkAuto extends NextFTCOpMode {
                 new SubsystemComponent(
                         DrivetrainSubsystem.INSTANCE,
                         ShooterSubsystem.INSTANCE,
-                        IndexerSubsystem.INSTANCE,
+                        IntakeSubsystem.INSTANCE,
                         VisionSubsystem.INSTANCE
                 )
         );
@@ -67,8 +65,6 @@ public abstract class ShootParkAuto extends NextFTCOpMode {
     @Override
     public void onInit() {
         VisionSubsystem.INSTANCE.setRedAlliance(redAlliance);
-        // Send telemetry to both the Driver Station and the Panels dashboard.
-        telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
     }
 
     @Override
@@ -98,14 +94,13 @@ public abstract class ShootParkAuto extends NextFTCOpMode {
                 // Fine-tune the aim on the hive's AprilTags. Ends on its own if the camera
                 // can't see them; the time limit is a backup.
                 new AimAtHiveCommand().endAfter(TuningConfig.VISION_TIMEOUT_S + 2.5),
-                // Feed all four. The indexer only lets pieces through while the flywheel is
-                // at speed, so it pauses on its own while the wheel recovers between shots.
-                // Stop once every shot is counted, with a time limit as a backup.
+                // Feed all four by running the intake into the flywheel. Stop once every
+                // shot is counted, with a time limit as a backup.
                 new InstantCommand(ShooterSubsystem.INSTANCE::resetShotCount),
-                IndexerSubsystem.INSTANCE.startFeeding(),
+                IntakeSubsystem.INSTANCE.start(),
                 new WaitUntil(() -> ShooterSubsystem.INSTANCE.getShotCount() >= TuningConfig.AUTO_SHOT_COUNT)
                         .endAfter(TuningConfig.AUTO_FEED_SECONDS),
-                IndexerSubsystem.INSTANCE.stopFeeding(),
+                IntakeSubsystem.INSTANCE.stop(),
                 ShooterSubsystem.INSTANCE.stop(),
                 // Square back up and step off the wall (LEAVE).
                 new TurnToHeadingCommand(0.0).endAfter(2.0),

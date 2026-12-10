@@ -1,19 +1,28 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
-import com.bylazar.telemetry.JoinedTelemetry;
-import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.commands.MecanumDriveCommand;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.DrivetrainSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.IndexerSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 
 import dev.nextftc.core.commands.CommandManager;
 import dev.nextftc.core.components.SubsystemComponent;
 import dev.nextftc.ftc.NextFTCOpMode;
 import dev.nextftc.ftc.components.BulkReadComponent;
+
+/*
+Full robot: drivetrain, intake and shooter in one OpMode.
+Controls:
+Gamepad 1 (driver):
+  left stick to drive and strafe, right stick X to turn (robot-centric)
+Gamepad 2 (operator):
+  dpad up to toggle the intake on and off
+  dpad down to reverse the intake
+  hold right trigger to spin the flywheel, release to stop
+  B to reset the shot counter
+ */
 
 @TeleOp(name = "Main TeleOp")
 public class MainTeleOp extends NextFTCOpMode {
@@ -24,7 +33,6 @@ public class MainTeleOp extends NextFTCOpMode {
                 new SubsystemComponent(
                         DrivetrainSubsystem.INSTANCE,
                         ShooterSubsystem.INSTANCE,
-                        IndexerSubsystem.INSTANCE,
                         IntakeSubsystem.INSTANCE
                 )
         );
@@ -34,18 +42,10 @@ public class MainTeleOp extends NextFTCOpMode {
     private static final double TRIGGER_THRESHOLD = 0.5;
 
     private boolean lastSpinTrigger = false;
-    private boolean lastFeedTrigger = false;
-
-    @Override
-    public void onInit() {
-        // Send telemetry to both the Driver Station and the Panels dashboard.
-        telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
-    }
 
     @Override
     public void onWaitForStart() {
-        // The SDK only sends its own telemetry by itself, not the joined one, so send it
-        // here to see the robot's state before START.
+        // Send telemetry during INIT too, to see the robot's state before START.
         telemetry.update();
     }
 
@@ -65,8 +65,7 @@ public class MainTeleOp extends NextFTCOpMode {
             CommandManager.INSTANCE.scheduleCommand(IntakeSubsystem.INSTANCE.reverse());
         }
 
-        // Gamepad 2: hold right trigger to spin the flywheel, hold left trigger to feed.
-        // The indexer only feeds once the flywheel is at speed.
+        // Gamepad 2: hold right trigger to spin the flywheel. The intake feeds pieces into it.
         boolean spinTrigger = gamepad2.right_trigger > TRIGGER_THRESHOLD;
         if (spinTrigger && !lastSpinTrigger) {
             CommandManager.INSTANCE.scheduleCommand(ShooterSubsystem.INSTANCE.spinUp());
@@ -75,13 +74,10 @@ public class MainTeleOp extends NextFTCOpMode {
         }
         lastSpinTrigger = spinTrigger;
 
-        boolean feedTrigger = gamepad2.left_trigger > TRIGGER_THRESHOLD;
-        if (feedTrigger && !lastFeedTrigger) {
-            CommandManager.INSTANCE.scheduleCommand(IndexerSubsystem.INSTANCE.startFeeding());
-        } else if (!feedTrigger && lastFeedTrigger) {
-            CommandManager.INSTANCE.scheduleCommand(IndexerSubsystem.INSTANCE.stopFeeding());
+        // Gamepad 2 B: start the shot counter over.
+        if (gamepad2.bWasPressed()) {
+            ShooterSubsystem.INSTANCE.resetShotCount();
         }
-        lastFeedTrigger = feedTrigger;
 
         // Send this loop's telemetry once every subsystem has added its lines.
         telemetry.update();

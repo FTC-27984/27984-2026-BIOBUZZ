@@ -21,9 +21,9 @@ Driving is **robot-centric**: pushing the stick forward drives the way the robot
 | D-pad up | Intake on / off |
 | D-pad down | Flip intake direction (keeps running if it was on) |
 | Right trigger (hold) | Spin up the shooter. Let go to stop it |
-| Left trigger (hold) | Feed pollen into the shooter |
+| B | Reset the shot counter |
 
-**To shoot:** hold the right trigger, then hold the left trigger too. The robot waits until the shooter is fast enough before feeding, so you can just hold both.
+**To shoot:** hold the right trigger and wait for **Shooter at speed** on the Driver Station, then turn the intake on (D-pad up) to push pollen into the flywheel.
 
 ## Test OpModes
 
@@ -31,6 +31,7 @@ Driving is **robot-centric**: pushing the stick forward drives the way the robot
 |---|---|---|
 | Drivetrain TeleOp | Testing driving only | Same driver buttons as above |
 | Intake TeleOp | Testing the intake only | Gamepad 2 D-pad up / down, same as above |
+| Shooter TeleOp | Testing and tuning the flywheel only | Gamepad 2: hold right trigger to spin, A toggles it on/off, B resets the shot counter |
 
 ## Autonomous
 
@@ -41,6 +42,6 @@ No buttons. Pick **Shoot + Park Red** or **Shoot + Park Blue** on the Driver Sta
 Not used yet, so they're open for new features:
 
 - **Gamepad 1** (driving stuff only): A, B, X, Y, both bumpers, both triggers, D-pad, stick buttons
-- **Gamepad 2**: A, B, X, Y, both bumpers, D-pad left/right, sticks
+- **Gamepad 2**: A, X, Y, both bumpers, left trigger, D-pad left/right, sticks
 
 If you change a button in the code, update this file too.

@@ -14,7 +14,7 @@ public class IntakeSubsystem implements Subsystem {
 
     public static final IntakeSubsystem INSTANCE = new IntakeSubsystem();
 
-    private static final double INTAKE_POWER = 0.8;
+    private static final double INTAKE_POWER = 1;
 
     private final MotorEx intakeMotor = new MotorEx("intake");
     private Controllable intake;
@@ -49,6 +49,22 @@ public class IntakeSubsystem implements Subsystem {
     public Command toggle() {
         return new InstantCommand(() -> {
             running = !running;
+            applyPower();
+        });
+    }
+
+    /** Runs the intake forward, e.g. to feed pieces into the shooter in an auto. */
+    public Command start() {
+        return new InstantCommand(() -> {
+            running = true;
+            reversed = false;
+            applyPower();
+        });
+    }
+
+    public Command stop() {
+        return new InstantCommand(() -> {
+            running = false;
             applyPower();
         });
     }

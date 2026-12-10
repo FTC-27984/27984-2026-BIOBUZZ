@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.auto;
 
-import com.bylazar.telemetry.JoinedTelemetry;
-import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.commands.DriveDistanceCommand;
@@ -37,15 +35,8 @@ public class DriveForwardAuto extends NextFTCOpMode {
     }
 
     @Override
-    public void onInit() {
-        // Send telemetry to both the Driver Station and the Panels dashboard.
-        telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
-    }
-
-    @Override
     public void onWaitForStart() {
-        // The SDK only sends its own telemetry by itself, not the joined one, so send it
-        // here to see the robot's state before START.
+        // Send telemetry during INIT too, to see the robot's state before START.
         telemetry.update();
     }
 

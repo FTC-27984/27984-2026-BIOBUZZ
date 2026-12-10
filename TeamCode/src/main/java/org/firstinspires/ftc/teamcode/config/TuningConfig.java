@@ -41,15 +41,9 @@ public class TuningConfig {
     // Flip if the flywheel spins backwards (pieces should go up the hood).
     public static boolean SHOOTER_REVERSED = false;
     // A shot is counted when the wheel drops this far below target (after being at speed).
-    // Watch "Shooter velocity (tps)" in a Panels graph while shooting and set this to about
+    // Watch "Shooter velocity (tps)" on the Driver Station while shooting and set this to about
     // half the typical dip. Must be bigger than SHOOTER_VELOCITY_TOLERANCE.
     public static double SHOOTER_SHOT_DROP_TPS = 150.0;
-
-    // Indexer - REV Smart Robot Servo. Positions are 0.0 to 1.0.
-    // Standard (angle) mode: set these to the blocking and open angles.
-    // Continuous mode: hold = 0.5 (stopped), feed = 1.0 (or 0.0 if it spins backwards).
-    public static double INDEXER_HOLD_POSITION = 0.5;
-    public static double INDEXER_FEED_POSITION = 1.0;
 
     // Drive encoders (no odometry pods, so distance comes from the drive motors).
     // Calibrate: push the robot exactly 48 in forward, read "Forward ticks" on telemetry,

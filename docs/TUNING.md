@@ -31,7 +31,7 @@ Turn the robot **counterclockwise** by hand and watch **Heading (deg)**.
 | Heading goes up | Good |
 | Heading goes down or jumps around | Change `HUB_LOGO_FACING_DIRECTION` / `HUB_USB_FACING_DIRECTION` in code to match how the hub is mounted, then redeploy |
 
-### 2. Shooter, shot counting, and indexer
+### 2. Shooter and shot counting
 
 Follow [SHOOTER.md](SHOOTER.md). It tunes everything from the spot the auto shoots from.
 

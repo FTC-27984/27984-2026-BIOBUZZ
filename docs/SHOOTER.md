@@ -14,7 +14,7 @@ Every number below is in [`TuningConfig.java`](../TeamCode/src/main/java/org/fir
 - A charged battery (12.5–13 V). The shooter motor isn't voltage-compensated, so a low battery makes it slower to spin up. Tune on a good battery, then check on a tired one
 - A laptop on the robot's WiFi with Panels open, and a **Graph** of `Shooter velocity (tps)` and `Shooter target (tps)`
 
-Run **Main TeleOp**. Gamepad 2: **hold right trigger** to spin up, **hold left trigger** to feed. The indexer only feeds once the wheel is at speed, so you can hold both.
+Run **Shooter TeleOp** (or **Main TeleOp**). Gamepad 2: **hold right trigger** to spin up. In Main TeleOp, **D-pad up** turns the intake on to feed pollen into the wheel; in Shooter TeleOp, feed by hand. Wait for **Shooter at speed** before feeding.
 
 ## 1. Direction
 
@@ -25,16 +25,11 @@ Spin up the shooter with no pollen loaded.
 | Wheel spins the way that sends pollen up the hood | Good |
 | Wheel spins backwards | Flip `SHOOTER_REVERSED`, then stop and re-run the OpMode |
 
-## 2. Indexer
+## 2. Feeding
 
-The indexer servo holds pollen back, then lets them through when feeding.
+The intake pushes pollen straight into the flywheel. There's nothing holding pollen back, so the intake feeds whenever it's on, whether or not the wheel is at speed.
 
-| Servo mode | Set |
-|---|---|
-| Normal (angle) | `INDEXER_HOLD_POSITION` = blocking angle, `INDEXER_FEED_POSITION` = open angle (0.0 to 1.0) |
-| Continuous (spinning) | Hold = `0.5`, feed = `1.0` (or `0.0` if it spins the wrong way) |
-
-Check: with the wheel at speed, holding left trigger lets pollen through, and letting go stops them.
+Check: with the wheel at speed, turning the intake on (Main TeleOp, D-pad up) sends pollen up the hood, and turning it off stops them. If pollen go the wrong way, D-pad down flips the intake.
 
 ## 3. Hold the speed (kV, then kP)
 
@@ -68,7 +63,7 @@ Leave `SHOOTER_KI` and `SHOOTER_KD` at 0. The controller is rebuilt every loop s
 
 ## 4. "At speed" window
 
-`SHOOTER_VELOCITY_TOLERANCE` is how close to target counts as **Shooter at speed**. The indexer only feeds inside this window.
+`SHOOTER_VELOCITY_TOLERANCE` is how close to target counts as **Shooter at speed**. The auto waits for this before it starts the intake, and shot counting re-arms inside this window.
 
 | What you see | Fix |
 |---|---|
@@ -114,7 +109,7 @@ The auto counts shots by watching the wheel slow down each time a pollen goes th
 
 | Number | What it does | Change it if |
 |---|---|---|
-| `AUTO_SPIN_UP_TIMEOUT_S` | Max time to wait for the wheel to reach speed before the auto moves on to aiming | Spin-up regularly hits this limit. Feeding still waits for speed, but that eats into `AUTO_FEED_SECONDS` |
+| `AUTO_SPIN_UP_TIMEOUT_S` | Max time to wait for the wheel to reach speed before the auto moves on to aiming | Spin-up regularly hits this limit. The intake starts feeding anyway once aiming is done, so shots may go out slow |
 | `AUTO_FEED_SECONDS` | Max time spent feeding, in case a shot isn't counted | Not all 4 pollen leave before it stops |
 
 ## 8. Check it in the auto
@@ -125,7 +120,7 @@ Run **Shoot + Park** from the wall, set up exactly like a match. All 4 pollen sh
 
 Once it works, copy these from Panels into `TuningConfig.java` and commit:
 
-`SHOOTER_TARGET_VELOCITY`, `SHOOTER_KV`, `SHOOTER_KP`, `SHOOTER_KS`, `SHOOTER_VELOCITY_TOLERANCE`, `SHOOTER_SHOT_DROP_TPS`, `SHOOTER_REVERSED`, `INDEXER_HOLD_POSITION`, `INDEXER_FEED_POSITION`, `AIM_TRIM_DEG`
+`SHOOTER_TARGET_VELOCITY`, `SHOOTER_KV`, `SHOOTER_KP`, `SHOOTER_KS`, `SHOOTER_VELOCITY_TOLERANCE`, `SHOOTER_SHOT_DROP_TPS`, `SHOOTER_REVERSED`, `AIM_TRIM_DEG`
 
 ## If something changes later
 
@@ -134,4 +129,4 @@ Once it works, copy these from Panels into `TuningConfig.java` and commit:
 | New flywheel wheels, gearing, or motor | Everything from step 3 |
 | Hood or compression changed | Step 5 |
 | Shots drift as the battery drains | Raise `SHOOTER_KP` a little (step 3), then re-check step 5 |
-| Indexer servo replaced | Step 2 |
+| Intake changed | Step 2 |

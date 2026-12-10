@@ -21,7 +21,6 @@ On the Driver Station, make a configuration with these **exact** names. If a nam
 | `backRight` | Motor | Drive wheel |
 | `shooter` | Motor | Flywheel (REV HD Hex, 1:1) |
 | `intake` | Motor | Intake |
-| `indexer` | Servo | REV Smart Robot Servo that feeds pollen into the shooter |
 | `Webcam 1` | Webcam | Logitech C270. Plug it straight into the Control Hub, no USB hub |
 | `imu` | IMU | Already there by default. Just don't rename it |
 
