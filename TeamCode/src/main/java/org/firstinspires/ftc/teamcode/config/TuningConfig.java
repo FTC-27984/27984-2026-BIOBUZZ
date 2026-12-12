@@ -26,24 +26,26 @@ public class TuningConfig {
 
     // Shooter - single-motor flywheel. Velocities are encoder ticks per second.
     // Motor: REV HD Hex on an UltraPlanetary gearbox at 1:1 (no cartridges), which has a
-    // free speed of 6000 RPM and 28 ticks/rev, so it tops out near 2800 tps and kV starts at
+    // free speed of 6000 RPM and 28 ticks/rev, so it tops out near 2800 tps and kF starts at
     // about 1/2800. Under load it will run a bit slower, so keep the target below ~2500.
     // Spec: 12V, 0.4A no-load, 8.5A stall, 0.105 Nm stall torque, 15W max output.
     // No-load draw is ~5% of stall, so if the wheel undershoots at low speeds try kS ~0.05.
-    // Placeholders: tune kV first, then add kP.
+    // Placeholders. Tuning order: kF, kS, kP, kD, kI (see docs/SHOOTER.md).
     public static double SHOOTER_TARGET_VELOCITY = 2000.0;
     public static double SHOOTER_VELOCITY_TOLERANCE = 50.0;
-    public static double SHOOTER_KP = 0.0005;
-    public static double SHOOTER_KI = 0.0;
-    public static double SHOOTER_KD = 0.0;
-    public static double SHOOTER_KV = 0.00036;
+    // Feedforward: power per tps of target, at 12 V.
+    public static double SHOOTER_KF = 0.00036;
+    // Static friction: power added whenever the wheel is commanded to spin.
     public static double SHOOTER_KS = 0.0;
+    public static double SHOOTER_KP = 0.0005;
+    public static double SHOOTER_KD = 0.0;
+    public static double SHOOTER_KI = 0.0;
     // Largest power the I term may add, so it can't wind up during spin-up.
     public static double SHOOTER_MAX_INTEGRAL_POWER = 0.2;
     // Smooths the measured velocity: 0 = off, 0.3-0.5 if the velocity reading is jumpy.
     // Higher values react to shots later, so keep it as low as works.
     public static double SHOOTER_VELOCITY_FILTER = 0.0;
-    // Scales shooter power by NOMINAL / battery voltage, so kV means "power per tps at 12 V"
+    // Scales shooter power by NOMINAL / battery voltage, so kF means "power per tps at 12 V"
     // and the wheel holds the same speed as the battery drains.
     public static boolean SHOOTER_VOLTAGE_COMPENSATION = true;
     public static double SHOOTER_NOMINAL_VOLTAGE = 12.0;
@@ -53,6 +55,10 @@ public class TuningConfig {
     // Watch "Shooter velocity (tps)" on the Driver Station while shooting and set this to about
     // half the typical dip. Must be bigger than SHOOTER_VELOCITY_TOLERANCE.
     public static double SHOOTER_SHOT_DROP_TPS = 150.0;
+    // TeleOp kickback: when the trigger spins the wheel up from a stop, it first runs
+    // backwards at this power for this long to push pollen off the wheel. 0 s turns it off.
+    public static double SHOOTER_KICKBACK_POWER = 0.3;
+    public static double SHOOTER_KICKBACK_SECONDS = 0.25;
 
     // Drive encoders (no odometry pods, so distance comes from the drive motors).
     // Calibrate: push the robot exactly 48 in forward, read "Forward ticks" on telemetry,
@@ -87,7 +93,9 @@ public class TuningConfig {
     // Rough turn toward the hive before the camera takes over. From C1/D6 our CELLS are
     // about straight ahead, so this starts at 0.
     public static double AUTO_AIM_HEADING_DEG = 0.0;
-    public static double AUTO_SPIN_UP_TIMEOUT_S = 3.0;
+    // The flywheel spins up for this long (while the robot aims) before the intake starts
+    // feeding. If aiming takes longer, feeding starts once aiming is done.
+    public static double AUTO_SPIN_UP_SECONDS = 4.0;
     // Feeding stops once AUTO_SHOT_COUNT shots are counted, or after AUTO_FEED_SECONDS
     // at most (in case a shot isn't detected or the wheel never reaches speed).
     public static int AUTO_SHOT_COUNT = 4;

@@ -20,7 +20,7 @@ Gamepad 1 (driver):
 Gamepad 2 (operator):
   dpad up to toggle the intake on and off
   dpad down to reverse the intake
-  hold right trigger to spin the flywheel, release to stop
+  hold right trigger to spin the flywheel (kicks back briefly first), release to stop
   B to reset the shot counter
  */
 
@@ -65,10 +65,11 @@ public class MainTeleOp extends NextFTCOpMode {
             CommandManager.INSTANCE.scheduleCommand(IntakeSubsystem.INSTANCE.reverse());
         }
 
-        // Gamepad 2: hold right trigger to spin the flywheel. The intake feeds pieces into it.
+        // Gamepad 2: hold right trigger to spin the flywheel. It runs backwards briefly first
+        // to push pollen off the wheel. The intake feeds pieces into it.
         boolean spinTrigger = gamepad2.right_trigger > TRIGGER_THRESHOLD;
         if (spinTrigger && !lastSpinTrigger) {
-            CommandManager.INSTANCE.scheduleCommand(ShooterSubsystem.INSTANCE.spinUp());
+            CommandManager.INSTANCE.scheduleCommand(ShooterSubsystem.INSTANCE.spinUpWithKickback());
         } else if (!spinTrigger && lastSpinTrigger) {
             CommandManager.INSTANCE.scheduleCommand(ShooterSubsystem.INSTANCE.stop());
         }

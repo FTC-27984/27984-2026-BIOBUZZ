@@ -12,7 +12,7 @@ import dev.nextftc.ftc.components.BulkReadComponent;
 /*
 Shooter only, for testing and tuning the flywheel on its own.
 Controls (gamepad 2, same as Main TeleOp):
-hold right trigger to spin the flywheel, release to stop
+hold right trigger to spin the flywheel (kicks back briefly first), release to stop
 A to toggle the flywheel on/off (no need to hold the trigger while tuning)
 B to reset the shot counter
  */
@@ -41,7 +41,7 @@ public class ShooterTeleOp extends NextFTCOpMode {
     public void onUpdate() {
         boolean spinTrigger = gamepad2.right_trigger > TRIGGER_THRESHOLD;
         if (spinTrigger && !lastSpinTrigger) {
-            CommandManager.INSTANCE.scheduleCommand(ShooterSubsystem.INSTANCE.spinUp());
+            CommandManager.INSTANCE.scheduleCommand(ShooterSubsystem.INSTANCE.spinUpWithKickback());
         } else if (!spinTrigger && lastSpinTrigger) {
             CommandManager.INSTANCE.scheduleCommand(ShooterSubsystem.INSTANCE.stop());
         }
