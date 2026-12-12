@@ -38,6 +38,15 @@ public class TuningConfig {
     public static double SHOOTER_KD = 0.0;
     public static double SHOOTER_KV = 0.00036;
     public static double SHOOTER_KS = 0.0;
+    // Largest power the I term may add, so it can't wind up during spin-up.
+    public static double SHOOTER_MAX_INTEGRAL_POWER = 0.2;
+    // Smooths the measured velocity: 0 = off, 0.3-0.5 if the velocity reading is jumpy.
+    // Higher values react to shots later, so keep it as low as works.
+    public static double SHOOTER_VELOCITY_FILTER = 0.0;
+    // Scales shooter power by NOMINAL / battery voltage, so kV means "power per tps at 12 V"
+    // and the wheel holds the same speed as the battery drains.
+    public static boolean SHOOTER_VOLTAGE_COMPENSATION = true;
+    public static double SHOOTER_NOMINAL_VOLTAGE = 12.0;
     // Flip if the flywheel spins backwards (pieces should go up the hood).
     public static boolean SHOOTER_REVERSED = false;
     // A shot is counted when the wheel drops this far below target (after being at speed).

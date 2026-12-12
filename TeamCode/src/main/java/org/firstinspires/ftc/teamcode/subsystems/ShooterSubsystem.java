@@ -1,11 +1,11 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.config.TuningConfig;
+import org.firstinspires.ftc.teamcode.utils.SpeedController;
 
-import dev.nextftc.control.ControlSystem;
-import dev.nextftc.control.KineticState;
 import dev.nextftc.core.commands.Command;
 import dev.nextftc.core.commands.utility.InstantCommand;
 import dev.nextftc.core.commands.utility.LambdaCommand;
@@ -19,7 +19,8 @@ import dev.nextftc.hardware.impl.MotorEx;
  * subsystem only has to get the flywheel to speed and hold it there.
  *
  * Speed is held with a velocity PID plus kV/kS feedforward, so the wheel recovers
- * after each shot instead of sagging the way open-loop power would.
+ * after each shot instead of sagging the way open-loop power would. Power is scaled by
+ * battery voltage, so the same gains give the same speed on a fresh or tired battery.
  */
 public class ShooterSubsystem implements Subsystem {
 
@@ -27,7 +28,14 @@ public class ShooterSubsystem implements Subsystem {
 
     private final MotorEx flywheel = new MotorEx("shooter");
 
-    private ControlSystem controller = buildController();
+    private final SpeedController controller = new SpeedController();
+
+    // Battery voltage is read at most every VOLTAGE_READ_INTERVAL_NS, since each read is a
+    // separate hub transaction that slows the loop.
+    private static final long VOLTAGE_READ_INTERVAL_NS = 250_000_000L;
+    private VoltageSensor voltageSensor;
+    private double batteryVoltage = 12.0;
+    private long lastVoltageReadNs = 0;
 
     /** Goal speed in encoder ticks per second. 0 means the flywheel is off. */
     private double targetVelocity = 0.0;
@@ -41,12 +49,29 @@ public class ShooterSubsystem implements Subsystem {
     private ShooterSubsystem() {
     }
 
-    // Rebuilt every loop so gains edited live on the Panels dashboard take effect right away.
-    private static ControlSystem buildController() {
-        return ControlSystem.builder()
-                .velPid(TuningConfig.SHOOTER_KP, TuningConfig.SHOOTER_KI, TuningConfig.SHOOTER_KD)
-                .basicFF(TuningConfig.SHOOTER_KV, 0.0, TuningConfig.SHOOTER_KS)
-                .build();
+    // Copied every loop so gains edited live on the Panels dashboard take effect right away.
+    // Only the gains change; the controller keeps its integral and filter state.
+    private void updateGains() {
+        SpeedController.Gains gains = controller.gains;
+        gains.kP = TuningConfig.SHOOTER_KP;
+        gains.kI = TuningConfig.SHOOTER_KI;
+        gains.kD = TuningConfig.SHOOTER_KD;
+        gains.kV = TuningConfig.SHOOTER_KV;
+        gains.kS = TuningConfig.SHOOTER_KS;
+        gains.maxIntegralPower = TuningConfig.SHOOTER_MAX_INTEGRAL_POWER;
+        gains.velocityAlpha = TuningConfig.SHOOTER_VELOCITY_FILTER;
+    }
+
+    private void updateBatteryVoltage() {
+        long now = System.nanoTime();
+        if (voltageSensor != null && now - lastVoltageReadNs >= VOLTAGE_READ_INTERVAL_NS) {
+            double reading = voltageSensor.getVoltage();
+            // The hub reports 0 for a moment after connecting; ignore nonsense readings.
+            if (reading > 6.0) {
+                batteryVoltage = reading;
+            }
+            lastVoltageReadNs = now;
+        }
     }
 
     @Override
@@ -60,6 +85,9 @@ public class ShooterSubsystem implements Subsystem {
         targetVelocity = 0.0;
         shotCount = 0;
         shotArmed = false;
+        controller.reset();
+        voltageSensor = ActiveOpMode.hardwareMap().voltageSensor.iterator().next();
+        lastVoltageReadNs = 0;
         flywheel.setPower(0.0);
     }
 
@@ -72,15 +100,20 @@ public class ShooterSubsystem implements Subsystem {
         }
 
         double velocity = flywheel.getVelocity();
+        updateBatteryVoltage();
 
         if (targetVelocity == 0.0) {
             // Off: cut power outright instead of letting the PID drive the wheel backwards.
             flywheel.setPower(0.0);
+            controller.reset();
         } else {
-            controller = buildController();
-            controller.setGoal(new KineticState(0.0, targetVelocity));
-            double power = controller.calculate(new KineticState(0.0, velocity));
-            flywheel.setPower(Math.max(0.0, Math.min(1.0, power)));
+            updateGains();
+            double voltageScale = TuningConfig.SHOOTER_VOLTAGE_COMPENSATION
+                    ? TuningConfig.SHOOTER_NOMINAL_VOLTAGE / batteryVoltage
+                    : 1.0;
+            // Power stays in [0, 1]: the wheel coasts down instead of being driven backwards.
+            double power = controller.calculate(targetVelocity, velocity, voltageScale, 0.0, 1.0);
+            flywheel.setPower(power);
         }
 
         if (!isRunning()) {
@@ -97,6 +130,7 @@ public class ShooterSubsystem implements Subsystem {
         ActiveOpMode.telemetry().addData("Shooter target (tps)", targetVelocity);
         ActiveOpMode.telemetry().addData("Shooter velocity (tps)", velocity);
         ActiveOpMode.telemetry().addData("Shooter power", flywheel.getPower());
+        ActiveOpMode.telemetry().addData("Battery (V)", batteryVoltage);
         ActiveOpMode.telemetry().addData("Shooter at speed", isAtSpeed());
         ActiveOpMode.telemetry().addData("Shots counted", shotCount);
     }

@@ -11,7 +11,7 @@ Every number below is in [`TuningConfig.java`](../TeamCode/src/main/java/org/fir
 - The robot set up exactly like the auto start: centered on tile **C1** with its back squared against the audience wall, facing the hive (see [AUTO.md](AUTO.md)). Tune from red; blue's D6 start is the same shot rotated 180°
 - The hive (or a target at the right height and distance)
 - At least 4 pollen, ideally 8+ so you can reload fast
-- A charged battery (12.5–13 V). The shooter motor isn't voltage-compensated, so a low battery makes it slower to spin up. Tune on a good battery, then check on a tired one
+- A charged battery (12.5–13 V). Shooter power is scaled by battery voltage (**Battery (V)** on telemetry), so the speed it holds shouldn't change as the battery drains, but a low battery still has less top-end power, so spin-up and recovery get slower. Tune on a good battery, then check on a tired one
 - A laptop on the robot's WiFi with Panels open, and a **Graph** of `Shooter velocity (tps)` and `Shooter target (tps)`
 
 Run **Shooter TeleOp** (or **Main TeleOp**). Gamepad 2: **hold right trigger** to spin up. In Main TeleOp, **D-pad up** turns the intake on to feed pollen into the wheel; in Shooter TeleOp, feed by hand. Wait for **Shooter at speed** before feeding.
@@ -36,7 +36,7 @@ Check: with the wheel at speed, turning the intake on (Main TeleOp, D-pad up) se
 The controller is feedforward (`SHOOTER_KV` × target) plus a correction (`SHOOTER_KP` × error). Get the feedforward close first so the correction only has to clean up.
 
 1. Set `SHOOTER_KP` to **0**.
-2. Hold right trigger. Raise or lower `SHOOTER_KV` until the velocity line sits **just under** the target line. Start around `0.00036`. At a 2000 target that's about 72% power. Tune it at the speed you'll actually shoot: kV tuned at one speed can be well off at another. If step 5 moves the target by more than ~200, come back and re-check kV.
+2. Hold right trigger. Raise or lower `SHOOTER_KV` until the velocity line sits **just under** the target line. Start around `0.00036`. At a 2000 target that's about 72% power at 12 V (kV is "power per tps at 12 V", so **Shooter power** reads a bit lower on a fuller battery). Tune it at the speed you'll actually shoot: kV tuned at one speed can be well off at another. If step 5 moves the target by more than ~200, come back and re-check kV.
 3. Tune `SHOOTER_KP` with a **two-speed test**, which stands in for the dip a shot causes:
    1. Hold right trigger the whole time.
    2. In Panels, drop `SHOOTER_TARGET_VELOCITY` by about 500 (e.g. 2000 → 1500), let it settle, then put it back. It takes effect right away.
@@ -58,8 +58,9 @@ The controller is feedforward (`SHOOTER_KV` × target) plus a correction (`SHOOT
 | Slow to come back up after a shot | Raise `SHOOTER_KP` |
 | **Shooter power** is stuck at 1.0 and it still can't reach target | The target is more than the motor can do. Lower `SHOOTER_TARGET_VELOCITY` (stay under ~2500) or check for friction |
 | Undershoots only at low targets | Try `SHOOTER_KS` around `0.05` |
+| Velocity line is jagged even when nothing is happening | Set `SHOOTER_VELOCITY_FILTER` to `0.3`. Go higher only if needed: it makes the controller see each shot's dip later |
 
-Leave `SHOOTER_KI` and `SHOOTER_KD` at 0. The controller is rebuilt every loop so Panels edits apply right away, and that resets the I and D terms, so they won't work.
+Usually you can leave `SHOOTER_KI` and `SHOOTER_KD` at 0. If the velocity settles a steady amount **under** target and kV tweaks don't fix it, add a small `SHOOTER_KI` (start around `0.0001`) to pull it the rest of the way. `SHOOTER_MAX_INTEGRAL_POWER` caps how much it can add.
 
 ## 4. "At speed" window
 
@@ -120,7 +121,7 @@ Run **Shoot + Park** from the wall, set up exactly like a match. All 4 pollen sh
 
 Once it works, copy these from Panels into `TuningConfig.java` and commit:
 
-`SHOOTER_TARGET_VELOCITY`, `SHOOTER_KV`, `SHOOTER_KP`, `SHOOTER_KS`, `SHOOTER_VELOCITY_TOLERANCE`, `SHOOTER_SHOT_DROP_TPS`, `SHOOTER_REVERSED`, `AIM_TRIM_DEG`
+`SHOOTER_TARGET_VELOCITY`, `SHOOTER_KV`, `SHOOTER_KP`, `SHOOTER_KI`, `SHOOTER_KS`, `SHOOTER_VELOCITY_FILTER`, `SHOOTER_VELOCITY_TOLERANCE`, `SHOOTER_SHOT_DROP_TPS`, `SHOOTER_REVERSED`, `AIM_TRIM_DEG`
 
 ## If something changes later
 
@@ -128,5 +129,5 @@ Once it works, copy these from Panels into `TuningConfig.java` and commit:
 |---|---|
 | New flywheel wheels, gearing, or motor | Everything from step 3 |
 | Hood or compression changed | Step 5 |
-| Shots drift as the battery drains | Raise `SHOOTER_KP` a little (step 3), then re-check step 5 |
+| Shots drift as the battery drains | Check **Battery (V)** reads correctly and `SHOOTER_VOLTAGE_COMPENSATION` is on. If the speed holds but recovery is slow, raise `SHOOTER_KP` a little (step 3), then re-check step 5 |
 | Intake changed | Step 2 |
