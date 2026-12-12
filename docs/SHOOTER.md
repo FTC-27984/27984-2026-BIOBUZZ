@@ -31,12 +31,12 @@ The intake pushes pollen straight into the flywheel. There's nothing holding pol
 
 Check: with the wheel at speed, turning the intake on (Main TeleOp, D-pad up) sends pollen up the hood, and turning it off stops them. If pollen go the wrong way, D-pad down flips the intake.
 
-## 3. Hold the speed (kV, then kP)
+## 3. Hold the speed (kF, then kP)
 
-The controller is feedforward (`SHOOTER_KV` × target) plus a correction (`SHOOTER_KP` × error). Get the feedforward close first so the correction only has to clean up.
+The controller is feedforward (`SHOOTER_KF` × target) plus a correction (`SHOOTER_KP` × error). Get the feedforward close first so the correction only has to clean up.
 
 1. Set `SHOOTER_KP` to **0**.
-2. Hold right trigger. Raise or lower `SHOOTER_KV` until the velocity line sits **just under** the target line. Start around `0.00036`. At a 2000 target that's about 72% power at 12 V (kV is "power per tps at 12 V", so **Shooter power** reads a bit lower on a fuller battery). Tune it at the speed you'll actually shoot: kV tuned at one speed can be well off at another. If step 5 moves the target by more than ~200, come back and re-check kV.
+2. Hold right trigger. Raise or lower `SHOOTER_KF` until the velocity line sits **just under** the target line. Start around `0.00036`. At a 2000 target that's about 72% power at 12 V (kF is "power per tps at 12 V", so **Shooter power** reads a bit lower on a fuller battery). Tune it at the speed you'll actually shoot: kF tuned at one speed can be well off at another. If step 5 moves the target by more than ~200, come back and re-check kF.
 3. Tune `SHOOTER_KP` with a **two-speed test**, which stands in for the dip a shot causes:
    1. Hold right trigger the whole time.
    2. In Panels, drop `SHOOTER_TARGET_VELOCITY` by about 500 (e.g. 2000 → 1500), let it settle, then put it back. It takes effect right away.
@@ -50,8 +50,8 @@ The controller is feedforward (`SHOOTER_KV` × target) plus a correction (`SHOOT
 
 | What you see | Fix |
 |---|---|
-| Velocity sits well under target | Raise `SHOOTER_KV` |
-| Velocity sits above target with `SHOOTER_KP` at 0 | Lower `SHOOTER_KV` |
+| Velocity sits well under target | Raise `SHOOTER_KF` |
+| Velocity sits above target with `SHOOTER_KP` at 0 | Lower `SHOOTER_KF` |
 | Overshoots the target when climbing back up | Lower `SHOOTER_KP` about 10% |
 | Velocity wobbles up and down around target | Lower `SHOOTER_KP` |
 | Slows down slowly when you lower the target | Normal. The wheel coasts down; kP can't speed that up |
@@ -60,7 +60,7 @@ The controller is feedforward (`SHOOTER_KV` × target) plus a correction (`SHOOT
 | Undershoots only at low targets | Try `SHOOTER_KS` around `0.05` |
 | Velocity line is jagged even when nothing is happening | Set `SHOOTER_VELOCITY_FILTER` to `0.3`. Go higher only if needed: it makes the controller see each shot's dip later |
 
-Usually you can leave `SHOOTER_KI` and `SHOOTER_KD` at 0. If the velocity settles a steady amount **under** target and kV tweaks don't fix it, add a small `SHOOTER_KI` (start around `0.0001`) to pull it the rest of the way. `SHOOTER_MAX_INTEGRAL_POWER` caps how much it can add.
+Usually you can leave `SHOOTER_KI` and `SHOOTER_KD` at 0. If the velocity settles a steady amount **under** target and kF tweaks don't fix it, add a small `SHOOTER_KI` (start around `0.0001`) to pull it the rest of the way. `SHOOTER_MAX_INTEGRAL_POWER` caps how much it can add.
 
 ## 4. "At speed" window
 
@@ -106,11 +106,21 @@ The auto counts shots by watching the wheel slow down each time a pollen goes th
 | Counts too many | Raise `SHOOTER_SHOT_DROP_TPS` |
 | Counts too few | Lower `SHOOTER_SHOT_DROP_TPS` |
 
-## 7. Auto timing
+## 7. Kickback and auto timing
+
+In TeleOp, pulling the trigger with the wheel stopped first runs it **backwards** for a moment (`SHOOTER_KICKBACK_SECONDS` at `SHOOTER_KICKBACK_POWER`) to push pollen off the wheel, then spins up. **Shooter kickback** shows on telemetry while it happens.
+
+| What you see | Fix |
+|---|---|
+| Pollen still gets flung out weakly at spin-up | Raise `SHOOTER_KICKBACK_SECONDS` (e.g. 0.25 → 0.4) or `SHOOTER_KICKBACK_POWER` |
+| Kickback throws pollen out the intake side | Lower `SHOOTER_KICKBACK_POWER` |
+| Don't want it | Set `SHOOTER_KICKBACK_SECONDS` to 0 |
+
+In auto there's no kickback. The flywheel spins up for `AUTO_SPIN_UP_SECONDS` while the robot aims, then the intake feeds all 4 pollen, then the robot parks.
 
 | Number | What it does | Change it if |
 |---|---|---|
-| `AUTO_SPIN_UP_TIMEOUT_S` | Max time to wait for the wheel to reach speed before the auto moves on to aiming | Spin-up regularly hits this limit. The intake starts feeding anyway once aiming is done, so shots may go out slow |
+| `AUTO_SPIN_UP_SECONDS` | How long the flywheel spins up (while the robot aims) before the intake starts feeding. Default 4 s | **Shooter at speed** isn't on yet when feeding starts: raise it. Always at speed well before: lower it to save time |
 | `AUTO_FEED_SECONDS` | Max time spent feeding, in case a shot isn't counted | Not all 4 pollen leave before it stops |
 
 ## 8. Check it in the auto
@@ -121,7 +131,7 @@ Run **Shoot + Park** from the wall, set up exactly like a match. All 4 pollen sh
 
 Once it works, copy these from Panels into `TuningConfig.java` and commit:
 
-`SHOOTER_TARGET_VELOCITY`, `SHOOTER_KV`, `SHOOTER_KP`, `SHOOTER_KI`, `SHOOTER_KS`, `SHOOTER_VELOCITY_FILTER`, `SHOOTER_VELOCITY_TOLERANCE`, `SHOOTER_SHOT_DROP_TPS`, `SHOOTER_REVERSED`, `AIM_TRIM_DEG`
+`SHOOTER_TARGET_VELOCITY`, `SHOOTER_KF`, `SHOOTER_KP`, `SHOOTER_KI`, `SHOOTER_KS`, `SHOOTER_VELOCITY_FILTER`, `SHOOTER_VELOCITY_TOLERANCE`, `SHOOTER_SHOT_DROP_TPS`, `SHOOTER_REVERSED`, `AIM_TRIM_DEG`
 
 ## If something changes later
 

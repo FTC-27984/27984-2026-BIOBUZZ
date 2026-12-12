@@ -86,14 +86,18 @@ public abstract class ShootParkAuto extends NextFTCOpMode {
         CommandManager.INSTANCE.scheduleCommand(new SequentialGroup(
                 // Optional wait so we don't collide with an alliance partner.
                 new Delay(TuningConfig.AUTO_START_DELAY_S),
-                // Spin up the flywheel while turning toward the hive.
+                // Give the flywheel a full AUTO_SPIN_UP_SECONDS to get up to speed before
+                // feeding, so every pollen leaves at full speed. Aim at the hive meanwhile.
+                ShooterSubsystem.INSTANCE.spinUp(),
                 new ParallelGroup(
-                        ShooterSubsystem.INSTANCE.spinUpAndWait().endAfter(TuningConfig.AUTO_SPIN_UP_TIMEOUT_S),
-                        new TurnToHeadingCommand(TuningConfig.AUTO_AIM_HEADING_DEG).endAfter(2.0)
+                        new Delay(TuningConfig.AUTO_SPIN_UP_SECONDS),
+                        new SequentialGroup(
+                                new TurnToHeadingCommand(TuningConfig.AUTO_AIM_HEADING_DEG).endAfter(2.0),
+                                // Fine-tune the aim on the hive's AprilTags. Ends on its own if
+                                // the camera can't see them; the time limit is a backup.
+                                new AimAtHiveCommand().endAfter(TuningConfig.VISION_TIMEOUT_S + 2.5)
+                        )
                 ),
-                // Fine-tune the aim on the hive's AprilTags. Ends on its own if the camera
-                // can't see them; the time limit is a backup.
-                new AimAtHiveCommand().endAfter(TuningConfig.VISION_TIMEOUT_S + 2.5),
                 // Feed all four by running the intake into the flywheel. Stop once every
                 // shot is counted, with a time limit as a backup.
                 new InstantCommand(ShooterSubsystem.INSTANCE::resetShotCount),

@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.utils;
 
 /**
- * Velocity controller: feedforward (kV, kS) plus PID, with battery-voltage compensation.
+ * Velocity controller: feedforward (kF, kS) plus PID, with battery-voltage compensation.
  * Velocity is in whatever units the caller measures (encoder ticks/s for the shooter);
  * the output is motor power.
  *
@@ -15,7 +15,7 @@ public class SpeedController {
     public static class Gains {
         public double kP, kI, kD;
         /** Feedforward power per unit of target velocity, at nominal voltage. */
-        public double kV;
+        public double kF;
         /** Power to overcome static friction, applied in the direction of the target. */
         public double kS;
         /** Largest power the integral term may contribute, so it can't wind up. */
@@ -93,7 +93,7 @@ public class SpeedController {
 
     private double feedforward(double target) {
         double staticTerm = target == 0 ? 0.0 : Math.copySign(gains.kS, target);
-        return gains.kV * target + staticTerm;
+        return gains.kF * target + staticTerm;
     }
 
     private static double clamp(double value, double min, double max) {
