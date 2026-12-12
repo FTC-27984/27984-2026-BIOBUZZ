@@ -52,7 +52,7 @@ Push it straight. Use tile seams or a tape line as a guide. Do each one twice an
 
 ### 4. Auto turning and driving
 
-Run an auto with shooting turned off: temporarily set `AUTO_FEED_SECONDS` = 0 and `AUTO_SPIN_UP_TIMEOUT_S` = 0.1. Put them back to 3 and 3 when done.
+Run an auto with shooting turned off: temporarily set `AUTO_FEED_SECONDS` = 0 and `AUTO_SPIN_UP_SECONDS` = 0.1. Put them back to 3 and 4 when done.
 
 | What you see | Fix |
 |---|---|

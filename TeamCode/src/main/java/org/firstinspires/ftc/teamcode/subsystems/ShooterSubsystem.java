@@ -18,7 +18,7 @@ import dev.nextftc.hardware.impl.MotorEx;
  * pieces up the curved hood. The intake feeds pieces into the wheels, so this
  * subsystem only has to get the flywheel to speed and hold it there.
  *
- * Speed is held with a velocity PID plus kV/kS feedforward, so the wheel recovers
+ * Speed is held with a velocity PID plus kF/kS feedforward, so the wheel recovers
  * after each shot instead of sagging the way open-loop power would. Power is scaled by
  * battery voltage, so the same gains give the same speed on a fresh or tired battery.
  */
@@ -46,6 +46,14 @@ public class ShooterSubsystem implements Subsystem {
     private int shotCount = 0;
     private boolean shotArmed = false;
 
+    // Kickback: before spinning up from a stop in TeleOp, the wheel runs backwards briefly
+    // to push pollen resting against it back down, so nothing goes out before it's at speed.
+    // System.nanoTime() until which the wheel runs backwards; 0 when not kicking back.
+    private long reverseUntilNs = 0;
+    // Skip the kickback if the wheel is still coasting faster than this (ticks/s), so it
+    // doesn't slam a spinning flywheel into reverse.
+    private static final double KICKBACK_MAX_START_TPS = 200.0;
+
     private ShooterSubsystem() {
     }
 
@@ -53,11 +61,11 @@ public class ShooterSubsystem implements Subsystem {
     // Only the gains change; the controller keeps its integral and filter state.
     private void updateGains() {
         SpeedController.Gains gains = controller.gains;
-        gains.kP = TuningConfig.SHOOTER_KP;
-        gains.kI = TuningConfig.SHOOTER_KI;
-        gains.kD = TuningConfig.SHOOTER_KD;
-        gains.kV = TuningConfig.SHOOTER_KV;
+        gains.kF = TuningConfig.SHOOTER_KF;
         gains.kS = TuningConfig.SHOOTER_KS;
+        gains.kP = TuningConfig.SHOOTER_KP;
+        gains.kD = TuningConfig.SHOOTER_KD;
+        gains.kI = TuningConfig.SHOOTER_KI;
         gains.maxIntegralPower = TuningConfig.SHOOTER_MAX_INTEGRAL_POWER;
         gains.velocityAlpha = TuningConfig.SHOOTER_VELOCITY_FILTER;
     }
@@ -85,6 +93,7 @@ public class ShooterSubsystem implements Subsystem {
         targetVelocity = 0.0;
         shotCount = 0;
         shotArmed = false;
+        reverseUntilNs = 0;
         controller.reset();
         voltageSensor = ActiveOpMode.hardwareMap().voltageSensor.iterator().next();
         lastVoltageReadNs = 0;
@@ -106,6 +115,10 @@ public class ShooterSubsystem implements Subsystem {
             // Off: cut power outright instead of letting the PID drive the wheel backwards.
             flywheel.setPower(0.0);
             controller.reset();
+        } else if (isKickingBack()) {
+            flywheel.setPower(-Math.abs(TuningConfig.SHOOTER_KICKBACK_POWER));
+            // Start the controller fresh once the kickback ends.
+            controller.reset();
         } else {
             updateGains();
             double voltageScale = TuningConfig.SHOOTER_VOLTAGE_COMPENSATION
@@ -116,7 +129,7 @@ public class ShooterSubsystem implements Subsystem {
             flywheel.setPower(power);
         }
 
-        if (!isRunning()) {
+        if (!isRunning() || isKickingBack()) {
             // Disarm while off, so spinning back up from a stop isn't counted as a shot.
             shotArmed = false;
         } else if (isAtSpeed()) {
@@ -132,6 +145,7 @@ public class ShooterSubsystem implements Subsystem {
         ActiveOpMode.telemetry().addData("Shooter power", flywheel.getPower());
         ActiveOpMode.telemetry().addData("Battery (V)", batteryVoltage);
         ActiveOpMode.telemetry().addData("Shooter at speed", isAtSpeed());
+        ActiveOpMode.telemetry().addData("Shooter kickback", isKickingBack());
         ActiveOpMode.telemetry().addData("Shots counted", shotCount);
     }
 
@@ -150,7 +164,7 @@ public class ShooterSubsystem implements Subsystem {
 
     /** True once the flywheel is within tolerance of its target, i.e. it is safe to feed a piece. */
     public boolean isAtSpeed() {
-        return isRunning()
+        return isRunning() && !isKickingBack()
                 && Math.abs(flywheel.getVelocity() - targetVelocity) < TuningConfig.SHOOTER_VELOCITY_TOLERANCE;
     }
 
@@ -159,6 +173,29 @@ public class ShooterSubsystem implements Subsystem {
         return new InstantCommand(() -> targetVelocity = TuningConfig.SHOOTER_TARGET_VELOCITY)
                 .requires(this)
                 .named("Spin Up Shooter");
+    }
+
+    /** True while the wheel is briefly running backwards before a spin-up. */
+    public boolean isKickingBack() {
+        return reverseUntilNs != 0 && System.nanoTime() < reverseUntilNs;
+    }
+
+    /**
+     * Like spinUp(), but if the wheel is stopped it first runs backwards for
+     * SHOOTER_KICKBACK_SECONDS to push pollen off the wheel, then spins up to target.
+     */
+    public Command spinUpWithKickback() {
+        return new InstantCommand(() -> {
+            boolean stopped = !isRunning()
+                    && Math.abs(flywheel.getVelocity()) < KICKBACK_MAX_START_TPS;
+            if (stopped && TuningConfig.SHOOTER_KICKBACK_SECONDS > 0) {
+                reverseUntilNs = System.nanoTime()
+                        + (long) (TuningConfig.SHOOTER_KICKBACK_SECONDS * 1e9);
+            }
+            targetVelocity = TuningConfig.SHOOTER_TARGET_VELOCITY;
+        })
+                .requires(this)
+                .named("Spin Up Shooter With Kickback");
     }
 
     /** Sets the target speed and waits until the flywheel reaches it. Use this in autos before feeding. */
@@ -171,7 +208,10 @@ public class ShooterSubsystem implements Subsystem {
     }
 
     public Command stop() {
-        return new InstantCommand(() -> targetVelocity = 0.0)
+        return new InstantCommand(() -> {
+            targetVelocity = 0.0;
+            reverseUntilNs = 0;
+        })
                 .requires(this)
                 .named("Stop Shooter");
     }

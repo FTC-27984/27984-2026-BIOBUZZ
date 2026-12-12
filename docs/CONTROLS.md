@@ -20,7 +20,7 @@ Driving is **robot-centric**: pushing the stick forward drives the way the robot
 |---|---|
 | D-pad up | Intake on / off |
 | D-pad down | Flip intake direction (keeps running if it was on) |
-| Right trigger (hold) | Spin up the shooter. Let go to stop it |
+| Right trigger (hold) | Spin up the shooter. It runs backwards for a moment first to push pollen off the wheel. Let go to stop it |
 | B | Reset the shot counter |
 
 **To shoot:** hold the right trigger and wait for **Shooter at speed** on the Driver Station, then turn the intake on (D-pad up) to push pollen into the flywheel.
