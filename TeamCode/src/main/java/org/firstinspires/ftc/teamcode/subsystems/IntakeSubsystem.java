@@ -45,12 +45,20 @@ public class IntakeSubsystem implements Subsystem {
         ActiveOpMode.telemetry().addData("Intake Power", intakeMotor.getPower());
     }
 
-    /** On if off, off if on. Keeps the current direction. */
-    public Command toggle() {
-        return new InstantCommand(() -> {
-            running = !running;
-            applyPower();
-        });
+    /**
+     * Pulls pieces in (toward the shooter). Pressing it again while already pulling in
+     * stops the intake; pressing it while pushing out switches straight to pulling in.
+     */
+    public Command toggleIn() {
+        return new InstantCommand(() -> toggleDirection(false));
+    }
+
+    /**
+     * Pushes pieces out. Pressing it again while already pushing out stops the intake;
+     * pressing it while pulling in switches straight to pushing out.
+     */
+    public Command toggleOut() {
+        return new InstantCommand(() -> toggleDirection(true));
     }
 
     /** Runs the intake forward, e.g. to feed pieces into the shooter in an auto. */
@@ -69,12 +77,11 @@ public class IntakeSubsystem implements Subsystem {
         });
     }
 
-    /** Flips direction. If the intake is running it changes direction immediately and keeps running. */
-    public Command reverse() {
-        return new InstantCommand(() -> {
-            reversed = !reversed;
-            applyPower();
-        });
+    private void toggleDirection(boolean out) {
+        // Already running this way: stop. Otherwise run this way, whatever it was doing.
+        running = !(running && reversed == out);
+        reversed = out;
+        applyPower();
     }
 
     private void applyPower() {

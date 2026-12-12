@@ -13,8 +13,8 @@ import dev.nextftc.ftc.components.BulkReadComponent;
 
 /*
 Controls:
-dpad up to toggle on and off
-dpad down to reverse intake
+dpad up to run the intake in, press again to stop
+dpad down to run the intake out, press again to stop
  */
 
 @TeleOp(name = "Intake TeleOp")
@@ -30,13 +30,13 @@ public class IntakeTeleOp extends NextFTCOpMode {
 
     @Override
     public void onStartButtonPressed() {
-        // Gamepad 2, same as Main TeleOp. D-pad up: on/off
+        // Gamepad 2, same as Main TeleOp. D-pad up: intake in (press again to stop)
         Gamepads.gamepad2().dpadUp()
-                .whenBecomesTrue(IntakeSubsystem.INSTANCE.toggle());
+                .whenBecomesTrue(IntakeSubsystem.INSTANCE.toggleIn());
 
-        // D-pad down: change direction (stays "on" if it was on)
+        // D-pad down: intake out (press again to stop)
         Gamepads.gamepad2().dpadDown()
-                .whenBecomesTrue(IntakeSubsystem.INSTANCE.reverse());
+                .whenBecomesTrue(IntakeSubsystem.INSTANCE.toggleOut());
     }
 
     @Override

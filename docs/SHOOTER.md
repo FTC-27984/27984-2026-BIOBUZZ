@@ -14,7 +14,7 @@ Every number below is in [`TuningConfig.java`](../TeamCode/src/main/java/org/fir
 - A charged battery (12.5–13 V). Shooter power is scaled by battery voltage (**Battery (V)** on telemetry), so the speed it holds shouldn't change as the battery drains, but a low battery still has less top-end power, so spin-up and recovery get slower. Tune on a good battery, then check on a tired one
 - A laptop on the robot's WiFi with Panels open, and a **Graph** of `Shooter velocity (tps)` and `Shooter target (tps)`
 
-Run **Shooter TeleOp** (or **Main TeleOp**). Gamepad 2: **hold right trigger** to spin up. In Main TeleOp, **D-pad up** turns the intake on to feed pollen into the wheel; in Shooter TeleOp, feed by hand. Wait for **Shooter at speed** before feeding.
+Run **Shooter TeleOp** (or **Main TeleOp**). Gamepad 2: **hold right trigger** to spin up. In Main TeleOp, **D-pad up** runs the intake in to feed pollen into the wheel; in Shooter TeleOp, feed by hand. Wait for **Shooter at speed** before feeding.
 
 ## 1. Direction
 
@@ -29,7 +29,7 @@ Spin up the shooter with no pollen loaded.
 
 The intake pushes pollen straight into the flywheel. There's nothing holding pollen back, so the intake feeds whenever it's on, whether or not the wheel is at speed.
 
-Check: with the wheel at speed, turning the intake on (Main TeleOp, D-pad up) sends pollen up the hood, and turning it off stops them. If pollen go the wrong way, D-pad down flips the intake.
+Check: with the wheel at speed, D-pad up (Main TeleOp) sends pollen up the hood, and pressing it again stops them. D-pad down pushes pollen back out to clear a jam. If D-pad up sends pollen the wrong way, the intake motor is wired or mounted backwards: change `INTAKE_POWER` in `IntakeSubsystem.java` from `1` to `-1` and redeploy.
 
 ## 3. Hold the speed (kF, then kP)
 
