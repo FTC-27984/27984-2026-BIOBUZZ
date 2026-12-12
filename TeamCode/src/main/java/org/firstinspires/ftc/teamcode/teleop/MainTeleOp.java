@@ -18,8 +18,8 @@ Controls:
 Gamepad 1 (driver):
   left stick to drive and strafe, right stick X to turn (robot-centric)
 Gamepad 2 (operator):
-  dpad up to toggle the intake on and off
-  dpad down to reverse the intake
+  dpad up to run the intake in, press again to stop
+  dpad down to run the intake out, press again to stop
   hold right trigger to spin the flywheel (kicks back briefly first), release to stop
   B to reset the shot counter
  */
@@ -57,12 +57,12 @@ public class MainTeleOp extends NextFTCOpMode {
     @Override
     public void onUpdate() {
         // Gamepad 1 only drives (see MecanumDriveCommand). Everything else is on gamepad 2.
-        // Gamepad 2 d-pad: up toggles the intake, down reverses it.
+        // Gamepad 2 d-pad: up runs the intake in, down runs it out. Press again to stop.
         if (gamepad2.dpadUpWasPressed()) {
-            CommandManager.INSTANCE.scheduleCommand(IntakeSubsystem.INSTANCE.toggle());
+            CommandManager.INSTANCE.scheduleCommand(IntakeSubsystem.INSTANCE.toggleIn());
         }
         if (gamepad2.dpadDownWasPressed()) {
-            CommandManager.INSTANCE.scheduleCommand(IntakeSubsystem.INSTANCE.reverse());
+            CommandManager.INSTANCE.scheduleCommand(IntakeSubsystem.INSTANCE.toggleOut());
         }
 
         // Gamepad 2: hold right trigger to spin the flywheel. It runs backwards briefly first
